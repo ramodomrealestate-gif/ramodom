@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RamoDom — Проверенная недвижимость у моря без фейков</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --accent-sea: #0284c7;
+            --accent-sea-hover: #0369a1;
+            --accent-sand: #f59e0b;
+            --border-light: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Шапка */
+        header {
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 74px;
+            gap: 15px;
+        }
+
+        .logo-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--accent-sea);
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: -4px;
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-sea);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-sea);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-sea-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-sea);
+            color: var(--accent-sea);
+        }
+
+        /* Первый экран */
+        .hero {
+            padding: 70px 0 60px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 60%, #fef3c7 100%);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .hero-content {
+            max-width: 760px;
+        }
+
+        .badge-top {
+            display: inline-block;
+            background: #ffffff;
+            color: var(--accent-sea);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 99px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .hero h1 {
+            font-size: 40px;
+            line-height: 1.18;
+            font-weight: 800;
+            margin-bottom: 18px;
+            letter-spacing: -0.8px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* Секции */
+        section {
+            padding: 65px 0;
+        }
+
+        .section-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 32px;
+            max-width: 650px;
+        }
+
+        /* Кнопки-сценарии (Фильтры) */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border-radius: 99px;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            color: var(--text-dark);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-sea);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-sea);
+            color: #ffffff;
+            border-color: var(--accent-sea);
+        }
+
+        /* Витрина объектов */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 26px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card.hidden {
+            display: none;
+        }
+
+        .card-img-wrap {
+            position: relative;
+            height: 210px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #bae6fd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .card-img-wrap.sunset {
+            background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #fde68a 100%);
+        }
+
+        .card-img-wrap.emerald {
+            background: linear-gradient(135deg, #0f766e 0%, #14b8a6 55%, #99f6e4 100%);
+        }
+
+        .card-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 2;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 8px;
+        }
+
+        .card-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-loc {
+            font-size: 13px;
+            color: var(--accent-sea);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .card-specs {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .honest-box {
+            background: #f1f5f9;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .honest-plus {
+            color: #15803d;
+            margin-bottom: 6px;
+        }
+
+        .honest-minus {
+            color: #b45309;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .price-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Интерактивный квиз-подбор */
+        .quiz-section {
+            background: #f1f5f9;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            padding: 34px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow);
+            max-width: 760px;
+        }
+
+        .quiz-label {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0 24px;
+        }
+
+        .quiz-opt {
+            padding: 14px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            background: var(--bg-main);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover, .quiz-opt.selected {
+            border-color: var(--accent-sea);
+            background: #e0f2fe;
+            color: var(--accent-sea-hover);
+        }
+
+        /* Калькулятор честной цены */
+        .calc-section {
+            background: #ffffff;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .calc-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            background: var(--bg-main);
+            padding: 32px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+        }
+
+        .calc-group {
+            margin-bottom: 20px;
+        }
+
+        .calc-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .calc-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .calc-result {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .res-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-muted);
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-light);
+        }
+
+        .res-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .res-total span:last-child {
+            color: var(--accent-sea);
+            font-size: 24px;
+        }
+
+        /* Подвал */
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 50px 0 30px;
+        }
+
+        .footer-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-brand {
+            max-width: 420px;
+        }
+
+        .footer-brand .logo {
+            color: #ffffff;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            margin-top: 12px;
+            color: #94a3b8;
+        }
+
+        .footer-contact h4 {
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .footer-contact p {
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #1e293b;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 28px; }
+            .calc-box { grid-template-columns: 1fr; }
+            .quiz-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-inner">
+            <div class="logo-box">
+                <a href="#" class="logo">Ramo<span>Dom</span></a>
+                <span class="logo-sub">авторский отбор жилья у моря</span>
+            </div>
+            <nav>
+                <a href="#catalog">Витрина объектов</a>
+                <a href="#quiz">Подбор за 1 минуту</a>
+                <a href="#calculator">Калькулятор расходов</a>
+                <a href="#about">О подходе</a>
+            </nav>
+            <a href="#" class="btn btn-primary tg-direct">Написать в Telegram</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <span class="badge-top">Турция • Средиземноморье • Без фейков и накруток</span>
+                <h1>Проверенная недвижимость у моря с честным разбором</h1>
+                <p>Не размещаем тысячи «мусорных» объявлений. Отбираем только реальные квартиры у надёжных застройщиков, честно пишем о плюсах и минусах районов и считаем полную цену под ключ.</p>
+                <div class="hero-actions">
+                    <a href="#quiz" class="btn btn-primary">Подобрать 3 варианта под запрос</a>
+                    <a href="#catalog" class="btn btn-outline">Смотреть проверенную витрину</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog">
+        <div class="container">
+            <h2 class="section-title">Кураторская витрина объектов</h2>
+            <p class="section-desc">Выберите сценарий покупки — система оставит только те варианты, которые подходят под вашу задачу.</p>
+
+            <div class="filter-bar">
+                <button type="button" class="filter-btn active" data-filter="all">Все объекты (3)</button>
+                <button type="button" class="filter-btn" data-filter="sea">У самого моря (до 400 м)</button>
+                <button type="button" class="filter-btn" data-filter="vnzh">Для жизни и ВНЖ</button>
+                <button type="button" class="filter-btn" data-filter="budget">Бюджет до €100 000</button>
+            </div>
+
+            <div class="grid">
+                <article class="card" data-category="sea budget">
+                    <div class="card-img-wrap">
+                        <span class="card-tag">350 м до пляжа • Сдан</span>
+                        <span>Фото объекта #101<br><small>(положите файл images/flat-101.jpg)</small></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-loc">Турция, Аланья (Махмутлар)</div>
+                        <h3 class="card-title">Светлая квартира 1+1 с видом на бассейн и горы</h3>
+                        <div class="card-specs">
+                            <span>55 м²</span>
+                            <span>•</span>
+                            <span>4 этаж из 9</span>
+                            <span>•</span>
+                            <span>Айдат: €35/мес</span>
+                        </div>
+                        <div class="honest-box">
+                            <div class="honest-plus"><strong>+ Плюс:</strong> Ровная дорога к морю без горок, рядом фермерский рынок.</div>
+                            <div class="honest-minus"><strong>! Нюанс:</strong> Район закрыт для первичного ВНЖ — отлично для отдыха и аренды.</div>
+                        </div>
+                        <div class="card-footer">
+                            <div>
+                                <div class="price-val">€89 000</div>
+                                <div class="price-sub">объект #101</div>
+                            </div>
+                            <button type="button" class="btn btn-primary tg-object" data-msg="Здравствуйте! Интересует объект #101 (1+1 в Махмутларе за €89 000)">Запросить обзор</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card" data-category="vnzh">
+                    <div class="card-img-wrap emerald">
+                        <span class="card-tag">Открытый район для ВНЖ</span>
+                        <span>Фото объекта #102<br><small>(положите файл images/flat-102.jpg)</small></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-loc">Турция, Аланья (Оба)</div>
+                        <h3 class="card-title">Просторная семейная квартира 2+1 в зелёном комплексе</h3>
+                        <div class="card-specs">
+                            <span>105 м²</span>
+                            <span>•</span>
+                            <span>2 этаж из 5</span>
+                            <span>•</span>
+                            <span>Айдат: €50/мес</span>
+                        </div>
+                        <div class="honest-box">
+                            <div class="honest-plus"><strong>+ Плюс:</strong> Пешком до частных школ, торгового центра и новой больницы.</div>
+                            <div class="honest-minus"><strong>! Нюанс:</strong> До пляжа 15 минут пешком (1,1 км), зато нет курортного шума.</div>
+                        </div>
+                        <div class="card-footer">
+                            <div>
+                                <div class="price-val">€145 000</div>
+                                <div class="price-sub">объект #102</div>
+                            </div>
+                            <button type="button" class="btn btn-primary tg-object" data-msg="Здравствуйте! Интересует объект #102 (2+1 в Оба за €145 000)">Запросить обзор</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card" data-category="sea vnzh budget">
+                    <div class="card-img-wrap sunset">
+                        <span class="card-tag">Первая линия • Газ в доме</span>
+                        <span>Фото объекта #103<br><small>(положите файл images/flat-103.jpg)</small></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-loc">Турция, Мерсин (Тедже)</div>
+                        <h3 class="card-title">Современная 1+1 с большой террасой у самой набережной</h3>
+                        <div class="card-specs">
+                            <span>62 м²</span>
+                            <span>•</span>
+                            <span>7 этаж из 12</span>
+                            <span>•</span>
+                            <span>Айдат: €25/мес</span>
+                        </div>
+                        <div class="honest-box">
+                            <div class="honest-plus"><strong>+ Плюс:</strong> Песчаный пляж через дорогу, в доме есть газовое отопление для зимы.</div>
+                            <div class="honest-minus"><strong>! Нюанс:</strong> До ближайшего аэропорта Чукурова около 50 минут на авто.</div>
+                        </div>
+                        <div class="card-footer">
+                            <div>
+                                <div class="price-val">€76 000</div>
+                                <div class="price-sub">объект #103</div>
+                            </div>
+                            <button type="button" class="btn btn-primary tg-object" data-msg="Здравствуйте! Интересует объект #103 (1+1 в Мерсине за €76 000)">Запросить обзор</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="quiz" class="quiz-section">
+        <div class="container">
+            <h2 class="section-title">Быстрый подбор под вашу задачу</h2>
+            <p class="section-desc">Ответьте на 2 вопроса, чтобы сразу сформировать запрос с нужными параметрами для Telegram.</p>
+
+            <div class="quiz-card">
+                <div class="quiz-label">1. Для какой цели вы рассматриваете недвижимость у моря?</div>
+                <div class="quiz-options" id="q1">
+                    <button type="button" class="quiz-opt selected" data-val="Для переезда и жизни у моря">Для переезда и жизни у моря</button>
+                    <button type="button" class="quiz-opt" data-val="Для отдыха семьи и зимовки">Для отдыха семьи и зимовки</button>
+                    <button type="button" class="quiz-opt" data-val="Под сдачу в аренду (пассивный доход)">Под сдачу в аренду</button>
+                    <button type="button" class="quiz-opt" data-val="Для получения ВНЖ">Для получения ВНЖ</button>
+                </div>
+
+                <div class="quiz-label">2. На какой комфортный бюджет ориентируетесь?</div>
+                <div class="quiz-options" id="q2">
+                    <button type="button" class="quiz-opt selected" data-val="до €90 000">До €90 000</button>
+                    <button type="button" class="quiz-opt" data-val="€90 000 – €140 000">€90 000 – €140 000</button>
+                    <button type="button" class="quiz-opt" data-val="€140 000 – €200 000">€140 000 – €200 000</button>
+                    <button type="button" class="quiz-opt" data-val="от €200 000">От €200 000</button>
+                </div>
+
+                <button type="button" id="quiz-submit" class="btn btn-primary">Получить 3 подходящих варианта в Telegram</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="calculator" class="calc-section">
+        <div class="container">
+            <h2 class="section-title">Калькулятор «Честная цена под ключ»</h2>
+            <p class="section-desc">Посчитайте реальную итоговую сумму покупки в Турции со всеми налогами, оформлением ТАПУ и подключением счётчиков.</p>
+
+            <div class="calc-box">
+                <div>
+                    <div class="calc-group">
+                        <label for="base-price">Стоимость квартиры по прайсу (€):</label>
+                        <input type="number" id="base-price" class="calc-input" value="90000" min="30000" step="1000">
+                    </div>
+
+                    <label class="calc-check">
+                        <input type="checkbox" id="opt-tapu" checked>
+                        <span>Оформление ТАПУ, налог 4% и услуги присяжного переводчика</span>
+                    </label>
+                    <label class="calc-check">
+                        <input type="checkbox" id="opt-meters" checked>
+                        <span>Искан (техпаспорт) и подключение счётчиков воды/света (~€1 500)</span>
+                    </label>
+                    <label class="calc-check">
+                        <input type="checkbox" id="opt-furniture">
+                        <span>Базовый пакет мебели и техники «заходи и живи» (~€8 500)</span>
+                    </label>
+                </div>
+
+                <div class="calc-result">
+                    <div class="res-row">
+                        <span>Цена объекта:</span>
+                        <strong id="res-base">€90 000</strong>
+                    </div>
+                    <div class="res-row">
+                        <span>Налог на покупку и оформление ТАПУ:</span>
+                        <strong id="res-tax">€3 900</strong>
+                    </div>
+                    <div class="res-row">
+                        <span>Счётчики и техпаспорт (Искан):</span>
+                        <strong id="res-meters">€1 500</strong>
+                    </div>
+                    <div class="res-row">
+                        <span>Мебель и техника:</span>
+                        <strong id="res-furn">€0</strong>
+                    </div>
+                    <div class="res-total">
+                        <span>Итого под ключ:</span>
+                        <span id="res-total">€95 400</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="about">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">Ramo<span>Dom</span></a>
+                    <p>Кураторская витрина зарубежной недвижимости у моря. Работаем без выдуманных «горячих» объявлений: проверяем документы, показываем реальное окружение и помогаем провести сделку напрямую с проверенными партнёрами.</p>
+                </div>
+                <div class="footer-contact">
+                    <h4>Связаться напрямую</h4>
+                    <p>Не нашли нужный формат на витрине? Напишите задачу — сделаем точечный подбор.</p>
+                    <a href="#" class="btn btn-primary tg-direct">Написать в Telegram</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 RamoDom. Все права защищены.</span>
+                <span>Информация на сайте носит справочный характер и не является публичной офертой.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ВПИШИТЕ СЮДА ВАШ ЛОГИН В TELEGRAM (без символа @)
+        const TELEGRAM_USERNAME = "YOUR_USERNAME";
+
+        function openTelegram(message) {
+            const url = "https://t.me/" + TELEGRAM_USERNAME + (message ? "?text=" + encodeURIComponent(message) : "");
+            window.open(url, "_blank", "noopener");
+        }
+
+        // Кнопки прямой связи в шапке и подвале
+        document.querySelectorAll(".tg-direct").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                openTelegram("Здравствуйте! Пишу с сайта RamoDom по поводу подбора недвижимости.");
+            });
+        });
+
+        // Кнопки "Запросить обзор" в карточках объектов
+        document.querySelectorAll(".tg-object").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const msg = btn.getAttribute("data-msg");
+                openTelegram(msg);
+            });
+        });
+
+        // 1. Фильтрация карточек по кнопкам-сценариям
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const cards = document.querySelectorAll(".card");
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                const filter = btn.getAttribute("data-filter");
+
+                cards.forEach(card => {
+                    const categories = card.getAttribute("data-category");
+                    if (filter === "all" || categories.includes(filter)) {
+                        card.classList.remove("hidden");
+                    } else {
+                        card.classList.add("hidden");
+                    }
+                });
+            });
+        });
+
+        // 2. Интерактивный подбор (квиз)
+        let selectedGoal = "Для переезда и жизни у моря";
+        let selectedBudget = "до €90 000";
+
+        document.querySelectorAll("#q1 .quiz-opt").forEach(opt => {
+            opt.addEventListener("click", () => {
+                document.querySelectorAll("#q1 .quiz-opt").forEach(o => o.classList.remove("selected"));
+                opt.classList.add("selected");
+                selectedGoal = opt.getAttribute("data-val");
+            });
+        });
+
+        document.querySelectorAll("#q2 .quiz-opt").forEach(opt => {
+            opt.addEventListener("click", () => {
+                document.querySelectorAll("#q2 .quiz-opt").forEach(o => o.classList.remove("selected"));
+                opt.classList.add("selected");
+                selectedBudget = opt.getAttribute("data-val");
+            });
+        });
+
+        document.getElementById("quiz-submit").addEventListener("click", () => {
+            const text = `Здравствуйте! Подберите, пожалуйста, 3 варианта на сайте RamoDom. Цель: ${selectedGoal}. Бюджет: ${selectedBudget}.`;
+            openTelegram(text);
+        });
+
+        // 3. Калькулятор честной цены
+        const baseInput = document.getElementById("base-price");
+        const optTapu = document.getElementById("opt-tapu");
+        const optMeters = document.getElementById("opt-meters");
+        const optFurn = document.getElementById("opt-furniture");
+
+        function formatEuro(num) {
+            return "€" + Math.round(num).toLocaleString("ru-RU");
+        }
+
+        function calculateTotal() {
+            const base = parseFloat(baseInput.value) || 0;
+            const tax = optTapu.checked ? (base * 0.04 + 300) : 0;
+            const meters = optMeters.checked ? 1500 : 0;
+            const furn = optFurn.checked ? 8500 : 0;
+            const total = base + tax + meters + furn;
+
+            document.getElementById("res-base").textContent = formatEuro(base);
+            document.getElementById("res-tax").textContent = formatEuro(tax);
+            document.getElementById("res-meters").textContent = formatEuro(meters);
+            document.getElementById("res-furn").textContent = formatEuro(furn);
+            document.getElementById("res-total").textContent = formatEuro(total);
+        }
+
+        baseInput.addEventListener("input", calculateTotal);
+        optTapu.addEventListener("change", calculateTotal);
+        optMeters.addEventListener("change", calculateTotal);
+        optFurn.addEventListener("change", calculateTotal);
+    </script>
+</body>
+</html>
