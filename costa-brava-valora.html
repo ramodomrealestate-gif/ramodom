@@ -11,6 +11,8 @@
     --accent: #ff5e00;
     --accent-bright: #ff9e00;
     --emerald: #00c853;
+    --whatsapp: #25D366;
+    --telegram: #0088cc;
     --surface: #ffffff;
     --text: #0b132b;
     --muted: #475569;
@@ -167,7 +169,7 @@
     gap: 18px;
   }
   @media (max-width: 640px) {
-    .form-grid, .mode-tabs, .result-grid { grid-template-columns: 1fr !important; }
+    .form-grid, .mode-tabs, .result-grid, .forward-btns { grid-template-columns: 1fr !important; }
     .card { padding: 24px 20px; }
     h1 { font-size: 1.6rem; }
   }
@@ -327,7 +329,7 @@
   .lead-box.submitted {
     background: #ecfdf5;
     border-color: #00c853;
-    padding: 18px 20px;
+    padding: 20px;
   }
   .lead-title {
     font-weight: 800;
@@ -375,6 +377,39 @@
     text-align: center;
     box-shadow: 0 8px 20px rgba(0, 200, 83, 0.3);
   }
+  .forward-panel {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #6ee7b7;
+    text-align: center;
+  }
+  .forward-hint {
+    font-size: 0.85rem;
+    color: #065f46;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .forward-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    color: #ffffff;
+    transition: opacity 0.2s;
+  }
+  .btn-share:hover { opacity: 0.9; }
+  .btn-tg { background: var(--telegram); }
+  .btn-wa { background: var(--whatsapp); }
+  .btn-em { background: #334155; }
   .btn-reset {
     background: transparent;
     border: none;
@@ -509,6 +544,16 @@
         </form>
       </div>
       <div class="success-msg hidden" id="lead-success" data-i18n="lead_ok">Заявка принята! Мы подготовим детальный расчет по вашему объекту.</div>
+      
+      <!-- Панель прямой передачи лида в 1 клик (работает без внешних серверов) -->
+      <div class="forward-panel hidden" id="forward-panel">
+        <div class="forward-hint" data-i18n="fwd_hint">Дублировать заявку специалисту напрямую в мессенджер:</div>
+        <div class="forward-btns">
+          <a id="link-tg" href="#" target="_blank" class="btn-share btn-tg">Telegram</a>
+          <a id="link-wa" href="#" target="_blank" class="btn-share btn-wa">WhatsApp</a>
+          <a id="link-em" href="#" class="btn-share btn-em">Email</a>
+        </div>
+      </div>
     </div>
 
     <button type="button" class="btn-reset" onclick="resetCalc()" data-i18n="btn_reset">← Изменить параметры объекта</button>
@@ -519,16 +564,20 @@
 
 <script>
 // =========================================================================
-// НАСТРОЙКА АВТОМАТИЧЕСКОЙ ОТПРАВКИ ЛИДОВ (ВАМ + АГЕНТУ-ПАРТНЕРУ)
+// НАСТРОЙКА ПРЯМОЙ ОТПРАВКИ БЕЗ СТОРОННИХ СЕРВИСОВ (TELEGRAM / WHATSAPP / EMAIL)
 // =========================================================================
-// Вариант А (рекомендуемый): вставьте ссылку на ваш вебхук Make.com / Zapier / n8n.
-// Сценарий примет JSON с данными клиента и отправит копию вам, а вторую — агенту (в Telegram, WhatsApp или Email) с фиксацией времени для учета комиссии.
-const MAKE_WEBHOOK_URL = ""; 
-
-// Вариант Б (резервный / прямой в Telegram): если вебхук не указан, можно указать токен бота и два Chat ID (ваш и агента).
+// 1. АВТОМАТИЧЕСКАЯ ФОНОВАЯ ОТПРАВКА В TELEGRAM (бесплатно через официальный Telegram Bot API)
+// Создайте бота в @BotFather, вставьте токен и два Chat ID (ваш и агента-партнера).
 const TG_BOT_TOKEN = ""; 
-const OWNER_TG_CHAT_ID = ""; // Ваш Telegram ID (копия для контроля)
-const AGENT_TG_CHAT_ID = ""; // Telegram ID агента-партнера (или оставьте пустым, чтобы слать только себе)
+const OWNER_TG_CHAT_ID = ""; // Ваш Telegram ID (копия лида для контроля)
+const AGENT_TG_CHAT_ID = ""; // Telegram ID агента-партнера (или ID вашей общей рабочей группы)
+
+// 2. ПРЯМЫЕ КОНТАКТЫ АГЕНТА ДЛЯ КНОПОК БЫСТРОЙ ПЕРЕДАЧИ В WHATSAPP / TELEGRAM / EMAIL
+// (Без сторонних платных шлюзов браузер не может тайно отправить WhatsApp/Email без клика,
+// поэтому после отправки заявки мы подставляем готовый текст с ID заявки в эти ссылки).
+const AGENT_TELEGRAM_USERNAME = ""; // Ник агента без @ (например: lloret_agent)
+const AGENT_WHATSAPP_PHONE = "";    // Телефон агента в международном формате без + (например: 34600112233)
+const AGENT_EMAIL = "";             // Email агента (например: info@agency-lloret.es)
 // =========================================================================
 
 const i18n = {
@@ -572,6 +621,7 @@ const i18n = {
     btn_lead: "Получить точный расчет",
     btn_sending: "Отправка...",
     lead_ok: "Заявка принята! Мы подготовим детальный расчет по вашему объекту.",
+    fwd_hint: "Ускорить ответ — переслать карточку расчета в удобный канал:",
     btn_reset: "← Изменить параметры объекта",
     footer: "Предварительная оценка на основе рыночных индикаторов Коста-Бравы (Льорет-де-Мар). Не является официальной банковской экспертизой.",
     v_hut: "Наличие действующей лицензии HUT значительно повышает рентный потенциал и делает объект дефицитным на рынке. Выгодно как доверительное туристическое управление, так и продажа инвестору с премией к цене.",
@@ -618,6 +668,7 @@ const i18n = {
     btn_lead: "Solicitar valoración exacta",
     btn_sending: "Enviando...",
     lead_ok: "¡Solicitud recibida! Prepararemos el análisis detallado de tu propiedad.",
+    fwd_hint: "Acelerar respuesta — enviar ficha directamente por:",
     btn_reset: "← Modificar datos del inmueble",
     footer: "Valoración orientativa basada en indicadores de mercado de la Costa Brava (Lloret de Mar). No sustituye una tasación oficial.",
     v_hut: "Contar con licencia turística (HUT) convierte la propiedad en un activo escaso. Es muy rentable tanto para gestión vacacional profesional como para venta con prima a inversores.",
@@ -664,6 +715,7 @@ const i18n = {
     btn_lead: "Get Exact Valuation",
     btn_sending: "Sending...",
     lead_ok: "Request received! A detailed breakdown for your property is being prepared.",
+    fwd_hint: "Speed up reply — forward valuation card via:",
     btn_reset: "← Edit property details",
     footer: "Indicative valuation based on Costa Brava (Lloret de Mar) market benchmarks. Not an official bank appraisal.",
     v_hut: "Holding an active HUT tourist license makes your property a scarce asset. Both professional holiday rental management and selling at a premium to investors are highly attractive.",
@@ -766,10 +818,8 @@ function calculate(e) {
   else if (cond === 'reno') verdictKey = 'v_reno';
   document.getElementById('verdict-text').textContent = i18n[currentLang][verdictKey];
 
-  // Сохраняем данные объекта для отправки в лид
   lastCalcData = {
     lead_id: 'LLR-' + Math.floor(100000 + Math.random() * 900000),
-    timestamp: new Date().toISOString(),
     goal: currentMode === 'sale' ? 'Продажа (Sale)' : 'Аренда (Rent)',
     language: currentLang.toUpperCase(),
     zone: zoneEl.options[zoneEl.selectedIndex].text,
@@ -810,49 +860,86 @@ async function submitLead(e) {
   const name = document.getElementById('lead-name').value.trim();
   const contact = document.getElementById('lead-contact').value.trim();
 
-  const payload = {
-    ...lastCalcData,
-    client_name: name,
-    client_contact: contact
-  };
+  const plainLines = [
+    `Новый лид: Льорет-де-Мар (${lastCalcData.lead_id})`,
+    `Цель: ${lastCalcData.goal} (${lastCalcData.language})`,
+    `Клиент: ${name}`,
+    `Контакт: ${contact}`,
+    `Район: ${lastCalcData.zone}`,
+    `Объект: ${lastCalcData.type}, ${lastCalcData.area_sqm} м²`,
+    `Состояние: ${lastCalcData.condition}`,
+    `Опции: ${lastCalcData.features}`,
+    `Оценка продажи: ${lastCalcData.est_sale}`,
+    `Оценка аренды: ${lastCalcData.est_rent}`
+  ];
+  const plainText = plainLines.join('\n');
 
+  // 1. Автоматическая отправка в Telegram (Вам и Агенту без сторонних серверов)
   try {
-    // 1. Отправка на вебхук Make.com / n8n / Zapier (рекомендуемый способ для маршрутизации Вам + Агенту)
-    if (MAKE_WEBHOOK_URL) {
-      await fetch(MAKE_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    }
-
-    // 2. Резервная прямая отправка в Telegram (Вам и Агенту-партнеру)
     if (TG_BOT_TOKEN && (OWNER_TG_CHAT_ID || AGENT_TG_CHAT_ID)) {
-      const msg = [
-        `🏠 <b>Новый лид: Льорет-де-Мар (${payload.lead_id})</b>`,
-        `🎯 <b>Цель:</b> ${payload.goal} (${payload.language})`,
+      const htmlMsg = [
+        `🏠 <b>Новый лид: Льорет-де-Мар (${lastCalcData.lead_id})</b>`,
+        `🎯 <b>Цель:</b> ${lastCalcData.goal} (${lastCalcData.language})`,
         `👤 <b>Клиент:</b> ${name}`,
         `📞 <b>Контакт:</b> <code>${contact}</code>`,
-        `📍 <b>Район:</b> ${payload.zone}`,
-        `🏢 <b>Объект:</b> ${payload.type}, ${payload.area_sqm} м²`,
-        `🛠 <b>Состояние:</b> ${payload.condition}`,
-        `✨ <b>Опции:</b> ${payload.features}`,
-        `💰 <b>Оценка продажи:</b> ${payload.est_sale}`,
-        `📈 <b>Оценка аренды:</b> ${payload.est_rent}`
+        `📍 <b>Район:</b> ${lastCalcData.zone}`,
+        `🏢 <b>Объект:</b> ${lastCalcData.type}, ${lastCalcData.area_sqm} м²`,
+        `🛠 <b>Состояние:</b> ${lastCalcData.condition}`,
+        `✨ <b>Опции:</b> ${lastCalcData.features}`,
+        `💰 <b>Оценка продажи:</b> ${lastCalcData.est_sale}`,
+        `📈 <b>Оценка аренды:</b> ${lastCalcData.est_rent}`
       ].join('\n');
 
       await Promise.all([
-        sendToTelegram(OWNER_TG_CHAT_ID, msg),
-        sendToTelegram(AGENT_TG_CHAT_ID, msg)
+        sendToTelegram(OWNER_TG_CHAT_ID, htmlMsg),
+        sendToTelegram(AGENT_TG_CHAT_ID, htmlMsg)
       ]);
     }
   } catch (err) {
-    console.error('Lead dispatch error:', err);
+    console.error('Telegram API error:', err);
+  }
+
+  // 2. Формируем прямые ссылки для Telegram, WhatsApp и Email без внешних прокладок
+  const encodedText = encodeURIComponent(plainText);
+  const encodedSubj = encodeURIComponent(`Lead Lloret de Mar (${lastCalcData.lead_id}) - ${lastCalcData.zone}`);
+
+  const tgLink = document.getElementById('link-tg');
+  const waLink = document.getElementById('link-wa');
+  const emLink = document.getElementById('link-em');
+
+  let hasDirectLinks = false;
+
+  if (AGENT_TELEGRAM_USERNAME) {
+    tgLink.href = `https://t.me/${AGENT_TELEGRAM_USERNAME.replace('@', '')}?text=${encodedText}`;
+    tgLink.classList.remove('hidden');
+    hasDirectLinks = true;
+  } else {
+    tgLink.classList.add('hidden');
+  }
+
+  if (AGENT_WHATSAPP_PHONE) {
+    waLink.href = `https://wa.me/${AGENT_WHATSAPP_PHONE.replace(/\D/g, '')}?text=${encodedText}`;
+    waLink.classList.remove('hidden');
+    hasDirectLinks = true;
+  } else {
+    waLink.classList.add('hidden');
+  }
+
+  if (AGENT_EMAIL) {
+    emLink.href = `mailto:${AGENT_EMAIL}?subject=${encodedSubj}&body=${encodedText}`;
+    emLink.classList.remove('hidden');
+    hasDirectLinks = true;
+  } else {
+    emLink.classList.add('hidden');
   }
 
   document.getElementById('lead-prompt').classList.add('hidden');
   document.getElementById('lead-box').classList.add('submitted');
   document.getElementById('lead-success').classList.remove('hidden');
+  if (hasDirectLinks) {
+    document.getElementById('forward-panel').classList.remove('hidden');
+  }
+
   btn.disabled = false;
   btn.textContent = i18n[currentLang]['btn_lead'];
 }
@@ -863,6 +950,7 @@ function resetCalc() {
   document.getElementById('lead-prompt').classList.remove('hidden');
   document.getElementById('lead-box').classList.remove('submitted');
   document.getElementById('lead-success').classList.add('hidden');
+  document.getElementById('forward-panel').classList.add('hidden');
 }
 </script>
 </body>
