@@ -16,7 +16,6 @@
     --muted: #475569;
     --border: #cbd5e1;
     --radius: 20px;
-    --shadow: 0 20px 45px -10px rgba(0, 119, 255, 0.25);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -135,7 +134,6 @@
     cursor: pointer;
     text-align: left;
     transition: all 0.2s;
-    position: relative;
   }
   .mode-tab:hover {
     border-color: #38bdf8;
@@ -243,7 +241,6 @@
     margin-top: 26px;
     box-shadow: 0 12px 28px rgba(0, 102, 255, 0.38);
     transition: all 0.25s;
-    letter-spacing: 0.01em;
   }
   .btn-primary:hover {
     background-position: right center;
@@ -262,7 +259,6 @@
     border-radius: 16px;
     border: 2.5px solid #e2e8f0;
     background: #f8fafc;
-    transition: transform 0.2s;
   }
   .res-box.highlight-sale {
     border-color: #0077ff;
@@ -365,6 +361,11 @@
     transition: transform 0.15s;
   }
   .btn-accent:hover { transform: translateY(-2px); }
+  .btn-accent:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
   .success-msg {
     background: #00c853;
     color: #ffffff;
@@ -504,7 +505,7 @@
             <input type="text" id="lead-name" required placeholder="Имя / Name">
             <input type="text" id="lead-contact" required placeholder="WhatsApp / Telegram / Email">
           </div>
-          <button type="submit" class="btn-accent" data-i18n="btn_lead">Получить точный расчет</button>
+          <button type="submit" class="btn-accent" id="btn-submit-lead" data-i18n="btn_lead">Получить точный расчет</button>
         </form>
       </div>
       <div class="success-msg hidden" id="lead-success" data-i18n="lead_ok">Заявка принята! Мы подготовим детальный расчет по вашему объекту.</div>
@@ -517,6 +518,19 @@
 </div>
 
 <script>
+// =========================================================================
+// НАСТРОЙКА АВТОМАТИЧЕСКОЙ ОТПРАВКИ ЛИДОВ (ВАМ + АГЕНТУ-ПАРТНЕРУ)
+// =========================================================================
+// Вариант А (рекомендуемый): вставьте ссылку на ваш вебхук Make.com / Zapier / n8n.
+// Сценарий примет JSON с данными клиента и отправит копию вам, а вторую — агенту (в Telegram, WhatsApp или Email) с фиксацией времени для учета комиссии.
+const MAKE_WEBHOOK_URL = ""; 
+
+// Вариант Б (резервный / прямой в Telegram): если вебхук не указан, можно указать токен бота и два Chat ID (ваш и агента).
+const TG_BOT_TOKEN = ""; 
+const OWNER_TG_CHAT_ID = ""; // Ваш Telegram ID (копия для контроля)
+const AGENT_TG_CHAT_ID = ""; // Telegram ID агента-партнера (или оставьте пустым, чтобы слать только себе)
+// =========================================================================
+
 const i18n = {
   ru: {
     badge: "Аудит недвижимости 2026 • Коста-Брава",
@@ -556,6 +570,7 @@ const i18n = {
     lead_title: "Получите детальный разбор и предложения покупателей / управляющих",
     lead_desc: "Оставьте контакт — мы сверим ваш объект с актуальными сделками в этом районе и подскажем оптимальную стратегию.",
     btn_lead: "Получить точный расчет",
+    btn_sending: "Отправка...",
     lead_ok: "Заявка принята! Мы подготовим детальный расчет по вашему объекту.",
     btn_reset: "← Изменить параметры объекта",
     footer: "Предварительная оценка на основе рыночных индикаторов Коста-Бравы (Льорет-де-Мар). Не является официальной банковской экспертизой.",
@@ -601,6 +616,7 @@ const i18n = {
     lead_title: "Recibe un informe detallado con comparables reales de tu zona",
     lead_desc: "Déjanos tu contacto y compararemos tu propiedad con operaciones cerradas recientemente en Lloret de Mar.",
     btn_lead: "Solicitar valoración exacta",
+    btn_sending: "Enviando...",
     lead_ok: "¡Solicitud recibida! Prepararemos el análisis detallado de tu propiedad.",
     btn_reset: "← Modificar datos del inmueble",
     footer: "Valoración orientativa basada en indicadores de mercado de la Costa Brava (Lloret de Mar). No sustituye una tasación oficial.",
@@ -646,6 +662,7 @@ const i18n = {
     lead_title: "Get a detailed comparative report & buyer/management options",
     lead_desc: "Leave your contact details to benchmark your property against recent closed deals in your Lloret de Mar neighborhood.",
     btn_lead: "Get Exact Valuation",
+    btn_sending: "Sending...",
     lead_ok: "Request received! A detailed breakdown for your property is being prepared.",
     btn_reset: "← Edit property details",
     footer: "Indicative valuation based on Costa Brava (Lloret de Mar) market benchmarks. Not an official bank appraisal.",
@@ -657,6 +674,7 @@ const i18n = {
 
 let currentLang = 'ru';
 let currentMode = 'sale';
+let lastCalcData = {};
 
 function setLang(lang) {
   currentLang = lang;
@@ -683,16 +701,19 @@ function fmt(num) {
 
 function calculate(e) {
   if (e) e.preventDefault();
-  const zone = document.getElementById('zone').value;
-  const ptype = document.getElementById('ptype').value;
+  const zoneEl = document.getElementById('zone');
+  const ptypeEl = document.getElementById('ptype');
+  const condEl = document.getElementById('cond');
+
+  const zone = zoneEl.value;
+  const ptype = ptypeEl.value;
   const area = Math.max(20, parseFloat(document.getElementById('area').value) || 75);
-  const cond = document.getElementById('cond').value;
+  const cond = condEl.value;
   const hut = document.getElementById('f_hut').checked;
   const sea = document.getElementById('f_sea').checked;
   const park = document.getElementById('f_park').checked;
   const pool = document.getElementById('f_pool').checked;
 
-  // Calibrated EUR/sqm benchmarks for Lloret de Mar (Dec 2026)
   const zoneBase = {
     fenals: 3180,
     clotilde: 3450,
@@ -726,7 +747,10 @@ function calculate(e) {
   const avgMonth = midRentYear / 12;
   const yieldPct = ((midRentYear / midSale) * 100).toFixed(1);
 
-  document.getElementById('val-sale').textContent = `${fmt(lowSale)} – ${fmt(highSale)}`;
+  const saleRangeText = `${fmt(lowSale)} – ${fmt(highSale)}`;
+  const rentRangeText = `${fmt(lowRentYear)} – ${fmt(highRentYear)} / yr (${yieldPct}%)`;
+
+  document.getElementById('val-sale').textContent = saleRangeText;
   document.getElementById('sub-sale').textContent = `~ ${fmt(sqmPrice)} / m²`;
 
   document.getElementById('val-rent').textContent = `${fmt(lowRentYear)} – ${fmt(highRentYear)}`;
@@ -742,16 +766,95 @@ function calculate(e) {
   else if (cond === 'reno') verdictKey = 'v_reno';
   document.getElementById('verdict-text').textContent = i18n[currentLang][verdictKey];
 
+  // Сохраняем данные объекта для отправки в лид
+  lastCalcData = {
+    lead_id: 'LLR-' + Math.floor(100000 + Math.random() * 900000),
+    timestamp: new Date().toISOString(),
+    goal: currentMode === 'sale' ? 'Продажа (Sale)' : 'Аренда (Rent)',
+    language: currentLang.toUpperCase(),
+    zone: zoneEl.options[zoneEl.selectedIndex].text,
+    type: ptypeEl.options[ptypeEl.selectedIndex].text,
+    area_sqm: area,
+    condition: condEl.options[condEl.selectedIndex].text,
+    features: [
+      hut ? 'HUT License' : null,
+      sea ? 'Sea View' : null,
+      park ? 'Parking' : null,
+      pool ? 'Pool' : null
+    ].filter(Boolean).join(', ') || 'None',
+    est_sale: saleRangeText,
+    est_rent: rentRangeText
+  };
+
   document.getElementById('step-form').classList.add('hidden');
   document.getElementById('step-result').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function submitLead(e) {
+async function sendToTelegram(chatId, text) {
+  if (!TG_BOT_TOKEN || !chatId) return;
+  const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
+  await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
+  });
+}
+
+async function submitLead(e) {
   e.preventDefault();
+  const btn = document.getElementById('btn-submit-lead');
+  btn.disabled = true;
+  btn.textContent = i18n[currentLang]['btn_sending'];
+
+  const name = document.getElementById('lead-name').value.trim();
+  const contact = document.getElementById('lead-contact').value.trim();
+
+  const payload = {
+    ...lastCalcData,
+    client_name: name,
+    client_contact: contact
+  };
+
+  try {
+    // 1. Отправка на вебхук Make.com / n8n / Zapier (рекомендуемый способ для маршрутизации Вам + Агенту)
+    if (MAKE_WEBHOOK_URL) {
+      await fetch(MAKE_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    // 2. Резервная прямая отправка в Telegram (Вам и Агенту-партнеру)
+    if (TG_BOT_TOKEN && (OWNER_TG_CHAT_ID || AGENT_TG_CHAT_ID)) {
+      const msg = [
+        `🏠 <b>Новый лид: Льорет-де-Мар (${payload.lead_id})</b>`,
+        `🎯 <b>Цель:</b> ${payload.goal} (${payload.language})`,
+        `👤 <b>Клиент:</b> ${name}`,
+        `📞 <b>Контакт:</b> <code>${contact}</code>`,
+        `📍 <b>Район:</b> ${payload.zone}`,
+        `🏢 <b>Объект:</b> ${payload.type}, ${payload.area_sqm} м²`,
+        `🛠 <b>Состояние:</b> ${payload.condition}`,
+        `✨ <b>Опции:</b> ${payload.features}`,
+        `💰 <b>Оценка продажи:</b> ${payload.est_sale}`,
+        `📈 <b>Оценка аренды:</b> ${payload.est_rent}`
+      ].join('\n');
+
+      await Promise.all([
+        sendToTelegram(OWNER_TG_CHAT_ID, msg),
+        sendToTelegram(AGENT_TG_CHAT_ID, msg)
+      ]);
+    }
+  } catch (err) {
+    console.error('Lead dispatch error:', err);
+  }
+
   document.getElementById('lead-prompt').classList.add('hidden');
   document.getElementById('lead-box').classList.add('submitted');
   document.getElementById('lead-success').classList.remove('hidden');
+  btn.disabled = false;
+  btn.textContent = i18n[currentLang]['btn_lead'];
 }
 
 function resetCalc() {
