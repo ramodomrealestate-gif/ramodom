@@ -926,7 +926,7 @@ async function submitLead(e) {
   }
 
   if (AGENT_EMAIL) {
-    emLink.href = `mailto:${ramodom.realestate@gmail.com}?subject=${encodedSubj}&body=${encodedText}`;
+    emLink.href = `mailto:${AGENT_EMAIL}?subject=${encodedSubj}&body=${encodedText}`;
     emLink.classList.remove('hidden');
     hasDirectLinks = true;
   } else {
