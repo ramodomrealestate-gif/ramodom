@@ -58,11 +58,11 @@
     gap: 8px;
   }
   .logo-city {
-   font-size: 0.85rem;
+    font-size: 0.85rem;
     font-weight: 800;
-    background: #ecfdf5;
-    color: #059669;
-    -webkit-text-fill-color: #059669;
+    background: #fff3e0;
+    color: #e65100;
+    -webkit-text-fill-color: #e65100;
     padding: 4px 10px;
     border-radius: 99px;
   }
@@ -433,7 +433,7 @@
 <body>
 <div class="container">
   <header>
-    <div class="logo">Valora Index<span class="logo-city">Lloret de Mar</span></div>
+    <div class="logo">Valora Index <span class="logo-city">Lloret de Mar</span></div>
     <div class="lang-switch">
       <button class="lang-btn active" onclick="setLang('ru')">RU</button>
       <button class="lang-btn" onclick="setLang('es')">ES</button>
@@ -910,7 +910,7 @@ async function submitLead(e) {
   let hasDirectLinks = false;
 
   if (AGENT_TELEGRAM_USERNAME) {
-    tgLink.href = `https://t.me/${AGENT_TELEGRAM_USERNAME.replace('@', '')}?text=${encodedText}`;
+    tgLink.href = `https://t.me/${AGENT_TELEGRAM_USERNAME.replace('@', '79852555119')}?text=${encodedText}`;
     tgLink.classList.remove('hidden');
     hasDirectLinks = true;
   } else {
@@ -918,7 +918,7 @@ async function submitLead(e) {
   }
 
   if (AGENT_WHATSAPP_PHONE) {
-    waLink.href = `https://wa.me/${AGENT_WHATSAPP_PHONE.replace(/\D/g, '')}?text=${encodedText}`;
+    waLink.href = `https://wa.me/${AGENT_WHATSAPP_PHONE.replace(/\D/g, '79852555119')}?text=${encodedText}`;
     waLink.classList.remove('hidden');
     hasDirectLinks = true;
   } else {
