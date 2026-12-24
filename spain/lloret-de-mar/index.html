@@ -428,12 +428,26 @@
     margin-top: 14px;
     text-shadow: 0 1px 4px rgba(0,0,0,0.2);
   }
+
+<!-- Стили чтобы браузер не подчеркнул ссылку и не перекрасил её в синий цвет --> 
+a.logo {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+a.logo:hover {
+  opacity: 0.8;
+}
+<!-- Конец стилей чтобы браузер не подчеркнул ссылку и не перекрасил её в синий цвет -->
+  
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="logo">Valora Index <span class="logo-city">Lloret de Mar</span></div>
+    <a href="https://valoraindex.site" class="logo">Valora Index <span class="logo-city">Lloret de Mar</span></a>
     <div class="lang-switch">
       <button class="lang-btn active" onclick="setLang('ru')">RU</button>
       <button class="lang-btn" onclick="setLang('es')">ES</button>
