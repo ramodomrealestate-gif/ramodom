@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Универсальный строительный калькулятор</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-soft: #eef2f6;
+    --text: #111827;
+    --text-muted: #64748b;
+    --border: #dce3ec;
+    --accent: #0f172a;
+    --primary: #ea580c;
+    --primary-hover: #c2410c;
+    --primary-soft: #fff7ed;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px 16px 64px;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 28px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    background: var(--surface);
+    padding: 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 820px) {
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 12px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .card + .card {
+    margin-top: 20px;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 560px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap input, .input-wrap select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap input:focus, .input-wrap select:focus {
+    border-color: var(--primary);
+  }
+
+  .unit {
+    position: absolute;
+    right: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Summary panel */
+  .sticky-col {
+    position: sticky;
+    top: 20px;
+  }
+
+  .hero-box {
+    background: var(--accent);
+    color: #ffffff;
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+
+  .hero-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+
+  .hero-main {
+    font-size: clamp(28px, 3.5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .kpi-item span {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .kpi-item strong {
+    font-size: 16px;
+    color: #f8fafc;
+  }
+
+  .spec-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .spec-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .spec-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .spec-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .spec-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .spec-val {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .spec-qty {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--primary);
+  }
+
+  .spec-cost {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn:hover {
+    background: var(--surface-soft);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .tip-box {
+    background: var(--blue-soft);
+    color: #1e40af;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-top: 16px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .tabs, .actions, header .badge { display: none !important; }
+    .layout { grid-template-columns: 1fr; }
+    .card, .hero-box { box-shadow: none; border: 1px solid #ccc; }
+    .hero-box { background: #fff; color: #000; }
+    .hero-label, .kpi-item span, .kpi-item strong { color: #333; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge">Точный расчёт объёмов, материалов и сметы</div>
+    <h1>Универсальный строительный калькулятор</h1>
+    <p>Рассчитайте бетон для фундамента, кирпич или газоблок для стен, сухие смеси для штукатурки и стяжки, а также пиломатериалы с учётом запаса и стоимости.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="concrete" onclick="switchTab('concrete')">🏗️ Бетон и фундамент</button>
+    <button class="tab-btn" data-tab="walls" onclick="switchTab('walls')">🧱 Кладка стен</button>
+    <button class="tab-btn" data-tab="plaster" onclick="switchTab('plaster')">🪣 Штукатурка</button>
+    <button class="tab-btn" data-tab="screed" onclick="switchTab('screed')">📐 Стяжка пола</button>
+    <button class="tab-btn" data-tab="lumber" onclick="switchTab('lumber')">🪵 Пиломатериалы</button>
+  </div>
+
+  <div class="layout">
+    <!-- Left column: Inputs -->
+    <div>
+      <!-- 1. CONCRETE -->
+      <div id="panel-concrete" class="tab-panel active">
+        <div class="card">
+          <div class="card-title">1. Тип и геометрия конструкции</div>
+          <div class="field" style="margin-bottom: 14px;">
+            <label>Конструкция</label>
+            <div class="input-wrap">
+              <select id="c-type" onchange="toggleConcreteFields(); recalc();">
+                <option value="slab">Монолитная плита / площадка / отмостка</option>
+                <option value="strip">Ленточный фундамент (по периметру и перемычкам)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="c-slab-fields" class="grid-3">
+            <div class="field">
+              <label>Длина</label>
+              <div class="input-wrap"><input type="number" id="c-len" value="8" step="0.1" min="0.1" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+            <div class="field">
+              <label>Ширина</label>
+              <div class="input-wrap"><input type="number" id="c-wid" value="6" step="0.1" min="0.1" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+            <div class="field">
+              <label>Толщина плиты</label>
+              <div class="input-wrap"><input type="number" id="c-thick" value="200" step="10" min="30" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+          </div>
+
+          <div id="c-strip-fields" class="grid-3" style="display: none;">
+            <div class="field">
+              <label>Общая длина ленты</label>
+              <div class="input-wrap"><input type="number" id="c-perim" value="36" step="0.5" min="1" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+            <div class="field">
+              <label>Ширина ленты</label>
+              <div class="input-wrap"><input type="number" id="c-strip-w" value="400" step="10" min="100" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+            <div class="field">
+              <label>Высота ленты</label>
+              <div class="input-wrap"><input type="number" id="c-strip-h" value="800" step="10" min="100" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">2. Марка бетона, запас и стоимость</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Марка бетона</label>
+              <div class="input-wrap">
+                <select id="c-grade" onchange="recalc()">
+                  <option value="M200">М200 (В15) — отмостки, стяжки</option>
+                  <option value="M250" selected>М250 (В20) — ленточные, плиты</option>
+                  <option value="M300">М300 (В22.5) — монолит, перекрытия</option>
+                  <option value="M350">М350 (В25) — ответственные ж/б</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Запас на усадку/опалубку</label>
+              <div class="input-wrap">
+                <select id="c-reserve" onchange="recalc()">
+                  <option value="1.03">+3% (ровная опалубка)</option>
+                  <option value="1.05" selected>+5% (стандарт)</option>
+                  <option value="1.08">+8% (заливка в грунт)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Цена 1 м³ бетона</label>
+              <div class="input-wrap"><input type="number" id="c-price" value="6200" step="100" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. WALLS -->
+      <div id="panel-walls" class="tab-panel">
+        <div class="card">
+          <div class="card-title">1. Размеры стен и проёмов</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Периметр всех стен</label>
+              <div class="input-wrap"><input type="number" id="w-perim" value="32" step="0.5" min="1" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+            <div class="field">
+              <label>Высота кладки</label>
+              <div class="input-wrap"><input type="number" id="w-height" value="3.0" step="0.1" min="0.5" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+            <div class="field">
+              <label>Площадь окон и дверей</label>
+              <div class="input-wrap"><input type="number" id="w-openings" value="11.5" step="0.5" min="0" oninput="recalc()"><span class="unit">м²</span></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">2. Материал кладки</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Тип блока / кирпича</label>
+              <div class="input-wrap">
+                <select id="w-mat" onchange="applyWallPreset(); recalc();">
+                  <option value="gas300" selected>Газоблок 600×300×250 мм (стена 300 мм)</option>
+                  <option value="gas400">Газоблок 600×400×250 мм (стена 400 мм)</option>
+                  <option value="gas100">Перегородочный блок 600×100×250 мм</option>
+                  <option value="brick1">Кирпич одинарный 250×120×65 (в 1 кирпич / 250 мм)</option>
+                  <option value="brick15">Кирпич полуторный 250×120×88 (в 1.5 кирпича / 380 мм)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Запас на бой и подрезку</label>
+              <div class="input-wrap">
+                <select id="w-reserve" onchange="recalc()">
+                  <option value="1.05" selected>+5% (стандарт)</option>
+                  <option value="1.08">+8% (сложная геометрия / фронтоны)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="field">
+              <label id="w-price-label">Цена за 1 м³ блоков</label>
+              <div class="input-wrap"><input type="number" id="w-price" value="6800" step="100" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+            <div class="field">
+              <label id="w-mortar-label">Цена мешка клея / смеси (25 кг)</label>
+              <div class="input-wrap"><input type="number" id="w-mortar-price" value="420" step="10" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PLASTER -->
+      <div id="panel-plaster" class="tab-panel">
+        <div class="card">
+          <div class="card-title">1. Параметры оштукатуривания</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Площадь стен</label>
+              <div class="input-wrap"><input type="number" id="p-area" value="65" step="1" min="1" oninput="recalc()"><span class="unit">м²</span></div>
+            </div>
+            <div class="field">
+              <label>Средняя толщина слоя</label>
+              <div class="input-wrap"><input type="number" id="p-thick" value="15" step="1" min="3" max="80" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+            <div class="field">
+              <label>Тип штукатурки</label>
+              <div class="input-wrap">
+                <select id="p-type" onchange="recalc()">
+                  <option value="8.5" selected>Гипсовая (расход ~8.5 кг/м² на 10 мм)</option>
+                  <option value="16">Цементная (расход ~16 кг/м² на 10 мм)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">2. Фасовка и цены</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Вес мешка</label>
+              <div class="input-wrap">
+                <select id="p-bag" onchange="recalc()">
+                  <option value="30" selected>30 кг</option>
+                  <option value="25">25 кг</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Цена за 1 мешок</label>
+              <div class="input-wrap"><input type="number" id="p-price" value="540" step="10" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+            <div class="field">
+              <label>Маяки штукатурные (3 м)</label>
+              <div class="input-wrap">
+                <select id="p-beacons" onchange="recalc()">
+                  <option value="1" selected>Включить в расчёт (шаг 1.2 м)</option>
+                  <option value="0">Без маяков</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SCREED -->
+      <div id="panel-screed" class="tab-panel">
+        <div class="card">
+          <div class="card-title">1. Параметры стяжки пола</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Площадь пола</label>
+              <div class="input-wrap"><input type="number" id="s-area" value="48" step="1" min="1" oninput="recalc()"><span class="unit">м²</span></div>
+            </div>
+            <div class="field">
+              <label>Средняя толщина стяжки</label>
+              <div class="input-wrap"><input type="number" id="s-thick" value="50" step="5" min="5" max="150" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+            <div class="field">
+              <label>Тип смеси</label>
+              <div class="input-wrap">
+                <select id="s-type" onchange="recalc()">
+                  <option value="18" selected>Пескобетон М300 (~18 кг/м² на 10 мм)</option>
+                  <option value="16">Наливной пол (~16 кг/м² на 10 мм)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">2. Фасовка и стоимость</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Вес мешка</label>
+              <div class="input-wrap">
+                <select id="s-bag" onchange="recalc()">
+                  <option value="40" selected>40 кг</option>
+                  <option value="25">25 кг</option>
+                  <option value="50">50 кг</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Цена за 1 мешок</label>
+              <div class="input-wrap"><input type="number" id="s-price" value="310" step="10" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+            <div class="field">
+              <label>Периметр (для демпферной ленты)</label>
+              <div class="input-wrap"><input type="number" id="s-perim" value="34" step="1" min="0" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. LUMBER -->
+      <div id="panel-lumber" class="tab-panel">
+        <div class="card">
+          <div class="card-title">1. Сечение и длина пиломатериала</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Толщина (высота)</label>
+              <div class="input-wrap"><input type="number" id="l-thick" value="50" step="5" min="10" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+            <div class="field">
+              <label>Ширина</label>
+              <div class="input-wrap"><input type="number" id="l-wid" value="150" step="5" min="10" oninput="recalc()"><span class="unit">мм</span></div>
+            </div>
+            <div class="field">
+              <label>Длина 1 доски / бруса</label>
+              <div class="input-wrap"><input type="number" id="l-len" value="6" step="0.5" min="1" oninput="recalc()"><span class="unit">м</span></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">2. Способ расчёта и цена</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Считать по</label>
+              <div class="input-wrap">
+                <select id="l-mode" onchange="toggleLumberMode(); recalc();">
+                  <option value="pcs" selected>Количеству штук</option>
+                  <option value="area">Площади настила (м²)</option>
+                  <option value="vol">Объёму (м³)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label id="l-qty-label">Количество досок</label>
+              <div class="input-wrap"><input type="number" id="l-qty" value="40" step="1" min="1" oninput="recalc()"><span class="unit" id="l-qty-unit">шт.</span></div>
+            </div>
+            <div class="field">
+              <label>Цена за 1 м³</label>
+              <div class="input-wrap"><input type="number" id="l-price" value="21500" step="500" min="0" oninput="recalc()"><span class="unit">₽</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Results -->
+    <div class="sticky-col">
+      <div class="hero-box">
+        <div class="hero-label">Ориентировочная стоимость материалов</div>
+        <div class="hero-main" id="total-cost">0 ₽</div>
+
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span id="kpi1-label">Объём с запасом</span>
+            <strong id="kpi1-val">0 м³</strong>
+          </div>
+          <div class="kpi-item">
+            <span id="kpi2-label">Ориентировочный вес</span>
+            <strong id="kpi2-val">0 кг</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Спецификация материалов</div>
+        <ul class="spec-list" id="spec-list"></ul>
+
+        <div class="tip-box" id="tip-box"></div>
+
+        <div class="actions">
+          <button class="btn" onclick="copySpec()">📋 Скопировать расчёт</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Печать / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentTab = 'concrete';
+
+  function fmt(num) {
+    return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function val(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.id === 'panel-' + tab);
+    });
+    recalc();
+  }
+
+  function toggleConcreteFields() {
+    const type = document.getElementById('c-type').value;
+    document.getElementById('c-slab-fields').style.display = type === 'slab' ? 'grid' : 'none';
+    document.getElementById('c-strip-fields').style.display = type === 'strip' ? 'grid' : 'none';
+  }
+
+  function applyWallPreset() {
+    const mat = document.getElementById('w-mat').value;
+    const priceLabel = document.getElementById('w-price-label');
+    const mortarLabel = document.getElementById('w-mortar-label');
+    const priceInput = document.getElementById('w-price');
+    const mortarInput = document.getElementById('w-mortar-price');
+
+    if (mat.startsWith('gas')) {
+      priceLabel.textContent = 'Цена за 1 м³ газоблока';
+      mortarLabel.textContent = 'Цена мешка клея (25 кг)';
+      priceInput.value = 6800;
+      mortarInput.value = 420;
+    } else {
+      priceLabel.textContent = 'Цена за 1 кирпич';
+      mortarLabel.textContent = 'Цена мешка раствора М150 (25 кг)';
+      priceInput.value = mat === 'brick1' ? 24 : 31;
+      mortarInput.value = 260;
+    }
+  }
+
+  function toggleLumberMode() {
+    const mode = document.getElementById('l-mode').value;
+    const lbl = document.getElementById('l-qty-label');
+    const unit = document.getElementById('l-qty-unit');
+    const inp = document.getElementById('l-qty');
+    if (mode === 'pcs') {
+      lbl.textContent = 'Количество досок';
+      unit.textContent = 'шт.';
+      inp.value = 40;
+      inp.step = 1;
+    } else if (mode === 'area') {
+      lbl.textContent = 'Площадь настила (+5% запас)';
+      unit.textContent = 'м²';
+      inp.value = 36;
+      inp.step = 0.5;
+    } else {
+      lbl.textContent = 'Нужный объём';
+      unit.textContent = 'м³';
+      inp.value = 2.5;
+      inp.step = 0.1;
+    }
+  }
+
+  function recalc() {
+    let items = [];
+    let totalCost = 0;
+    let kpi1Label = '', kpi1Val = '', kpi2Label = '', kpi2Val = '';
+    let tip = '';
+
+    if (currentTab === 'concrete') {
+      const type = document.getElementById('c-type').value;
+      const reserve = parseFloat(document.getElementById('c-reserve').value);
+      const priceM3 = val('c-price');
+      const grade = document.getElementById('c-grade').value;
+
+      let netVol = 0;
+      if (type === 'slab') {
+        netVol = val('c-len') * val('c-wid') * (val('c-thick') / 1000);
+      } else {
+        netVol = val('c-perim') * (val('c-strip-w') / 1000) * (val('c-strip-h') / 1000);
+      }
+
+      const orderVol = Math.ceil(netVol * reserve * 10) / 10; // Округление до 0.1 м3 вверх
+      const concreteCost = orderVol * priceM3;
+      const weightTons = orderVol * 2.4;
+
+      // Ориентировочно арматура ~75 кг на 1 м3 бетона
+      const rebarKg = Math.round(netVol * 75);
+
+      items.push({
+        name: `Товарный бетон ${grade}`,
+        sub: `Чистый объём ${netVol.toFixed(2)} м³ + запас ${Math.round((reserve-1)*100)}%`,
+        qty: `${orderVol.toFixed(1)} м³`,
+        cost: fmt(concreteCost)
+      });
+
+      items.push({
+        name: 'Арматура А500С Ø12 мм (справочно)',
+        sub: 'Обычно ~70–80 кг на 1 м³ железобетона',
+        qty: `~${rebarKg} кг`,
+        cost: 'по прайсу металла'
+      });
+
+      totalCost = concreteCost;
+      kpi1Label = 'Заказ в миксере';
+      kpi1Val = `${orderVol.toFixed(1)} м³`;
+      kpi2Label = 'Масса бетона';
+      kpi2Val = `${weightTons.toFixed(1)} т`;
+      tip = `Совет: миксеры обычно возят по 6–9 м³. Если объём ${orderVol.toFixed(1)} м³ превышает один рейс, заложите доставку двух машин и простой при разгрузке.`;
+    }
+
+    if (currentTab === 'walls') {
+      const perim = val('w-perim');
+      const height = val('w-height');
+      const openings = val('w-openings');
+      const mat = document.getElementById('w-mat').value;
+      const reserve = parseFloat(document.getElementById('w-reserve').value);
+      const price = val('w-price');
+      const mortarPrice = val('w-mortar-price');
+
+      const netArea = Math.max(0.5, perim * height - openings);
+
+      if (mat.startsWith('gas')) {
+        const thickM = mat === 'gas300' ? 0.3 : (mat === 'gas400' ? 0.4 : 0.1);
+        const blockVol = 0.6 * thickM * 0.25;
+        const netVol = netArea * thickM;
+        const orderVol = Math.ceil(netVol * reserve * 10) / 10;
+        const blocksCount = Math.ceil(orderVol / blockVol);
+        const glueBags = Math.max(1, Math.ceil(orderVol * 1.1)); // ~1.1 мешка 25 кг на 1 м3
+
+        const matCost = orderVol * price;
+        const glueCost = glueBags * mortarPrice;
+        totalCost = matCost + glueCost;
+
+        items.push({
+          name: `Газобетонный блок (${Math.round(thickM*1000)} мм)`,
+          sub: `Чистая площадь кладки ${netArea.toFixed(1)} м² (${blocksCount} шт.)`,
+          qty: `${orderVol.toFixed(1)} м³`,
+          cost: fmt(matCost)
+        });
+        items.push({
+          name: 'Клей для газобетона (мешок 25 кг)',
+          sub: 'Расход ~1.1 мешка на 1 м³ кладки при шве 2–3 мм',
+          qty: `${glueBags} меш.`,
+          cost: fmt(glueCost)
+        });
+
+        kpi1Label = 'Объём блоков';
+        kpi1Val = `${orderVol.toFixed(1)} м³ (${blocksCount} шт.)`;
+        kpi2Label = 'Вес (плотность D500)';
+        kpi2Val = `${(orderVol * 0.62).toFixed(1)} т`;
+        tip = 'Не забудьте армировать каждый 4-й ряд кладки и подоконную зону арматурой Ø8 мм в штробах.';
+      } else {
+        // Brick
+        const isOneBrick = mat === 'brick1';
+        const bricksPerM2 = isOneBrick ? 102 : 117; // с учётом растворных швов 10 мм
+        const mortarM3PerM2 = isOneBrick ? 0.058 : 0.095;
+
+        const bricksCount = Math.ceil(netArea * bricksPerM2 * reserve);
+        const mortarM3 = netArea * mortarM3PerM2 * reserve;
+        const mortarBags = Math.max(1, Math.ceil((mortarM3 * 1800) / 25)); // 1 м3 раствора ~ 1800 кг сухой смеси
+
+        const matCost = bricksCount * price;
+        const mortarCost = mortarBags * mortarPrice;
+        totalCost = matCost + mortarCost;
+
+        items.push({
+          name: isOneBrick ? 'Кирпич одинарный (в 1 кирпич)' : 'Кирпич полуторный (в 1.5 кирпича)',
+          sub: `Чистая площадь ${netArea.toFixed(1)} м² с учётом швов 10 мм`,
+          qty: `${bricksCount.toLocaleString('ru-RU')} шт.`,
+          cost: fmt(matCost)
+        });
+        items.push({
+          name: 'Кладочная смесь М150 (мешок 25 кг)',
+          sub: `Потребуется ~${mortarM3.toFixed(2)} м³ готового раствора`,
+          qty: `${mortarBags} меш.`,
+          cost: fmt(mortarCost)
+        });
+
+        kpi1Label = 'Количество кирпича';
+        kpi1Val = `${bricksCount.toLocaleString('ru-RU')} шт.`;
+        kpi2Label = 'Масса кирпича + смеси';
+        kpi2Val = `${((bricksCount * 3.5 + mortarBags * 25) / 1000).toFixed(1)} т`;
+        tip = 'При покупке кирпича уточняйте количество штук на поддоне, чтобы заказать кратное число паллет.';
+      }
+    }
+
+    if (currentTab === 'plaster') {
+      const area = val('p-area');
+      const thick = val('p-thick');
+      const rate10mm = parseFloat(document.getElementById('p-type').value);
+      const bagKg = parseFloat(document.getElementById('p-bag').value);
+      const priceBag = val('p-price');
+      const withBeacons = document.getElementById('p-beacons').value === '1';
+
+      const totalKg = area * (thick / 10) * rate10mm * 1.05; // +5% технологический запас
+      const bags = Math.max(1, Math.ceil(totalKg / bagKg));
+      const mixCost = bags * priceBag;
+
+      items.push({
+        name: rate10mm < 10 ? `Гипсовая штукатурка (${bagKg} кг)` : `Цементная штукатурка (${bagKg} кг)`,
+        sub: `Слой ${thick} мм на ${area} м² (~${Math.round(totalKg)} кг с запасом 5%)`,
+        qty: `${bags} меш.`,
+        cost: fmt(mixCost)
+      });
+
+      let beaconsCost = 0;
+      if (withBeacons) {
+        // Примерно 1 маяк 3 м на каждые 3.5 м2 стены
+        const beacons = Math.max(2, Math.ceil(area / 3.5));
+        beaconsCost = beacons * 65;
+        items.push({
+          name: 'Маячковый профиль 3 м (6 или 10 мм)',
+          sub: 'Установка с шагом 1.2–1.4 м под правило 1.5–2 м',
+          qty: `${beacons} шт.`,
+          cost: fmt(beaconsCost)
+        });
+      }
+
+      totalCost = mixCost + beaconsCost;
+      kpi1Label = 'Всего смеси';
+      kpi1Val = `${bags} меш. (${bags * bagKg} кг)`;
+      kpi2Label = 'Расход на 1 м²';
+      kpi2Val = `${((thick / 10) * rate10mm).toFixed(1)} кг/м²`;
+      tip = 'Перед нанесением штукатурки обязательно загрунтуйте стены (грунтовкой глубокого проникновения для газобетона/кирпича или бетоноконтактом для монолита).';
+    }
+
+    if (currentTab === 'screed') {
+      const area = val('s-area');
+      const thick = val('s-thick');
+      const rate10mm = parseFloat(document.getElementById('s-type').value);
+      const bagKg = parseFloat(document.getElementById('s-bag').value);
+      const priceBag = val('s-price');
+      const perim = val('s-perim');
+
+      const totalKg = area * (thick / 10) * rate10mm * 1.05;
+      const bags = Math.max(1, Math.ceil(totalKg / bagKg));
+      const mixCost = bags * priceBag;
+
+      items.push({
+        name: rate10mm === 18 ? `Пескобетон М300 (${bagKg} кг)` : `Наливной пол (${bagKg} кг)`,
+        sub: `Толщина ${thick} мм на ${area} м² (~${Math.round(totalKg)} кг)`,
+        qty: `${bags} меш.`,
+        cost: fmt(mixCost)
+      });
+
+      let tapeCost = 0;
+      if (perim > 0) {
+        const rolls = Math.max(1, Math.ceil((perim * 1.05) / 25)); // рулон демпферной ленты обычно 25 м
+        tapeCost = rolls * 380;
+        items.push({
+          name: 'Демпферная лента (рулон 25 м)',
+          sub: `По периметру ${perim} м для компенсации расширения стяжки`,
+          qty: `${rolls} рул.`,
+          cost: fmt(tapeCost)
+        });
+      }
+
+      totalCost = mixCost + tapeCost;
+      kpi1Label = 'Общий вес смеси';
+      kpi1Val = `${((bags * bagKg) / 1000).toFixed(2)} т (${bags} меш.)`;
+      kpi2Label = 'Объём раствора';
+      kpi2Val = `${(area * (thick / 1000)).toFixed(2)} м³`;
+      tip = 'Для стяжки толще 40 мм рекомендуется уложить кладочную сварную сетку 100×100×3 мм или добавить полипропиленовую фибру.';
+    }
+
+    if (currentTab === 'lumber') {
+      const t = val('l-thick') / 1000;
+      const w = val('l-wid') / 1000;
+      const l = val('l-len');
+      const mode = document.getElementById('l-mode').value;
+      const qtyInput = val('l-qty');
+      const priceM3 = val('l-price');
+
+      const oneVol = Math.max(0.0001, t * w * l);
+      const oneArea = Math.max(0.01, w * l);
+
+      let pieces = 0;
+      if (mode === 'pcs') {
+        pieces = Math.ceil(qtyInput);
+      } else if (mode === 'area') {
+        pieces = Math.ceil((qtyInput * 1.05) / oneArea);
+      } else {
+        pieces = Math.ceil(qtyInput / oneVol);
+      }
+
+      const totalVol = pieces * oneVol;
+      const totalArea = pieces * oneArea;
+      const woodCost = totalVol * priceM3;
+      const pricePerPiece = oneVol * priceM3;
+
+      items.push({
+        name: `Доска / брус ${val('l-thick')}×${val('l-wid')}×${l * 1000} мм`,
+        sub: `Объём 1 шт: ${oneVol.toFixed(4)} м³ • Цена за 1 шт: ${fmt(pricePerPiece)}`,
+        qty: `${pieces} шт.`,
+        cost: fmt(woodCost)
+      });
+
+      items.push({
+        name: 'Общая кубатура и площадь покрытия',
+        sub: `Покроет ${totalArea.toFixed(1)} м² сплошного настила`,
+        qty: `${totalVol.toFixed(2)} м³`,
+        cost: 'включено'
+      });
+
+      totalCost = woodCost;
+      kpi1Label = 'Итого кубов';
+      kpi1Val = `${totalVol.toFixed(2)} м³`;
+      kpi2Label = 'Количество штук';
+      kpi2Val = `${pieces} шт. (по ${fmt(pricePerPiece)})`;
+      tip = 'Для расчёта антисептика или огнебиозащиты используйте площадь всех 4 сторон досок: ~' + (2 * (t + w) * l * pieces).toFixed(1) + ' м².';
+    }
+
+    document.getElementById('total-cost').textContent = fmt(totalCost);
+    document.getElementById('kpi1-label').textContent = kpi1Label;
+    document.getElementById('kpi1-val').textContent = kpi1Val;
+    document.getElementById('kpi2-label').textContent = kpi2Label;
+    document.getElementById('kpi2-val').textContent = kpi2Val;
+    document.getElementById('tip-box').textContent = tip;
+
+    const listEl = document.getElementById('spec-list');
+    listEl.innerHTML = items.map(item => `
+      <li class="spec-item">
+        <div>
+          <div class="spec-name">${item.name}</div>
+          <div class="spec-sub">${item.sub}</div>
+        </div>
+        <div class="spec-val">
+          <div class="spec-qty">${item.qty}</div>
+          <div class="spec-cost">${item.cost}</div>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function copySpec() {
+    const total = document.getElementById('total-cost').textContent;
+    const rows = document.querySelectorAll('#spec-list .spec-item');
+    let lines = ['СТРОИТЕЛЬНЫЙ РАСЧЁТ', '------------------------'];
+    rows.forEach(r => {
+      const name = r.querySelector('.spec-name').textContent;
+      const qty = r.querySelector('.spec-qty').textContent;
+      const cost = r.querySelector('.spec-cost').textContent;
+      lines.push(`• ${name}: ${qty} (${cost})`);
+    });
+    lines.push('------------------------');
+    lines.push(`ИТОГО ПО МАТЕРИАЛАМ: ${total}`);
+
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      const btn = document.querySelector('.actions .btn');
+      const orig = btn.textContent;
+      btn.textContent = '✅ Скопировано!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+
+  recalc();
+</script>
+</body>
+</html>
