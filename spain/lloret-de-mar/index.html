@@ -852,7 +852,12 @@ function calculate(e) {
 
   document.getElementById('step-form').classList.add('hidden');
   document.getElementById('step-result').classList.remove('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const resultCard = document.getElementById('step-result');
+setTimeout(() => {
+  const lead = document.getElementById('lead-box');
+  const top = lead.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: Math.max(0, top - 24), behavior: 'smooth' });
+}, 50);
 }
 
 async function sendToTelegram(chatId, text) {
