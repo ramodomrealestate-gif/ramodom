@@ -728,6 +728,20 @@
             line-height: 1.6;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
         }
+
+        /* Стили чтобы браузер не подчеркнул ссылку и не перекрасил её в синий цвет */ 
+a.logo {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+a.logo:hover {
+  opacity: 0.8;
+}
+/* Конец стилей чтобы браузер не подчеркнул ссылку и не перекрасил её в синий цвет */
+        
     </style>
 </head>
 <body>
@@ -736,7 +750,7 @@
     <header>
         <div class="brand">
             <span class="brand-icon">V</span>
-            <a href="https://valoraindex.site"Valora Index"</a>
+            <a href="https://valoraindex.site" class="logo">Valora Index"</a>
             <span class="brand-badge">РФ • Индекс 2026</span>
         </div>
         <div class="region-tag">☀️ Краснодарский край • г. Анапа</div>
