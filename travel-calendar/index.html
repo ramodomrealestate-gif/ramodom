@@ -464,22 +464,42 @@
       margin-bottom: 5px;
     }
 
-    /* font-size: 16px предотвращает автозум на iOS Safari при фокусе на инпут */
-    .form-group input {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
       min-height: 46px;
       padding: 11px 14px;
       border-radius: 11px;
       border: 1px solid #cbd5e1;
+      font-family: inherit;
       font-size: 16px;
       color: var(--text-main);
       outline: none;
       transition: border-color 0.2s;
       background: #ffffff;
-      -webkit-appearance: none;
     }
 
-    .form-group input:focus {
+    .form-group select {
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    .form-group textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
       border-color: var(--primary);
     }
 
@@ -488,6 +508,15 @@
       font-weight: 700;
       color: #0f172a;
       cursor: default;
+    }
+
+    .custom-country-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-country-wrap.visible {
+      display: block;
     }
 
     .form-row {
@@ -583,7 +612,6 @@
         margin-bottom: 10px;
       }
 
-      /* Фиксированная удобная панель с кнопкой внизу экрана на мобильных */
       .cta-section {
         position: fixed;
         left: 0;
@@ -604,7 +632,6 @@
         font-size: 16px;
       }
 
-      /* Модальное окно выезжает как bottom-sheet на телефонах */
       .modal-overlay {
         align-items: flex-end;
         padding: 0;
@@ -629,7 +656,7 @@
       }
     }
 
-    /* Узкие экраны (iPhone SE / 320px - 375px) */
+    /* Узкие экраны (320px - 375px) */
     @media (max-width: 375px) {
       .weekdays {
         font-size: 11px;
@@ -709,33 +736,48 @@
         <p class="modal-subtitle">Проверьте выбранные направление и дату, затем заполните параметры поездки</p>
 
         <form id="tourForm" onsubmit="submitTourForm(event)">
+          <!-- Страна: по умолчанию из выбранной карточки, но можно выбрать другую -->
           <div class="form-group">
-            <label for="fieldCountry">Выбранная страна</label>
-            <input type="text" id="fieldCountry" name="country" readonly />
+            <label for="fieldCountrySelect">Выбранная страна</label>
+            <select id="fieldCountrySelect" name="countrySelect" onchange="handleCountryChange()"></select>
+            <div class="custom-country-wrap" id="customCountryWrap">
+              <input type="text" id="fieldCustomCountry" name="customCountry" placeholder="Введите желаемую страну или курорт" />
+            </div>
           </div>
 
+          <!-- Дата вылета, которую клиент выбрал в календаре -->
           <div class="form-group">
             <label for="fieldDate">Дата вылета из календаря</label>
             <input type="text" id="fieldDate" name="date" readonly />
           </div>
 
+          <!-- Город вылета — клиент указывает сам -->
           <div class="form-group">
             <label for="fieldDepartureCity">Город вылета *</label>
             <input type="text" id="fieldDepartureCity" name="departureCity" required placeholder="Укажите город вылета" autocomplete="address-level2" />
           </div>
 
           <div class="form-row">
+            <!-- Количество ночей — клиент прописывает сам -->
             <div class="form-group">
               <label for="fieldNights">Количество ночей *</label>
               <input type="number" id="fieldNights" name="nights" inputmode="numeric" min="1" max="60" required placeholder="Например: 10" />
             </div>
 
+            <!-- Количество туристов — клиент указывает сам -->
             <div class="form-group">
               <label for="fieldTourists">Количество туристов *</label>
               <input type="text" id="fieldTourists" name="tourists" required placeholder="Например: 2 взр. + 1 реб." />
             </div>
           </div>
 
+          <!-- Прочие пожелания перед полем мессенджера -->
+          <div class="form-group">
+            <label for="fieldWishes">Прочие пожелания</label>
+            <textarea id="fieldWishes" name="wishes" placeholder="Например: первая линия, питание всё включено, отель для отдыха с детьми, бюджет и т. д."></textarea>
+          </div>
+
+          <!-- Контакт для отправки подборки -->
           <div class="form-group">
             <label for="fieldContact">Телефон или мессенджер (WhatsApp / Telegram) *</label>
             <input type="text" id="fieldContact" name="contact" required placeholder="+7 (___) ___-__-__ или @username" autocomplete="tel" />
@@ -767,6 +809,26 @@
       { name: "Октябрь", genitive: "октября", days: 31, firstDayOffset: 4 },
       { name: "Ноябрь", genitive: "ноября", days: 30, firstDayOffset: 0 },
       { name: "Декабрь", genitive: "декабря", days: 31, firstDayOffset: 2 }
+    ];
+
+    const POPULAR_COUNTRIES = [
+      "Таиланд (Пхукет)",
+      "Таиланд (Паттайя)",
+      "Вьетнам (Нячанг / Фукуок)",
+      "ОАЭ (Дубай / Шарджа)",
+      "ОАЭ (Абу-Даби / Рас-эль-Хайма)",
+      "Египет (Шарм-эль-Шейх)",
+      "Египет (Хургада)",
+      "Турция (Анталья / Белек)",
+      "Турция (Кемер / Сиде / Аланья)",
+      "Турция (Мармарис / Бодрум)",
+      "Китай (о. Хайнань)",
+      "Шри-Ланка (Унаватуна)",
+      "Мальдивы",
+      "Индонезия (Бали)",
+      "Индия (Гоа)",
+      "Россия (Сочи / Сириус)",
+      "Абхазия (Гагра / Пицунда)"
     ];
 
     const SEASONAL_DESTINATIONS = {
@@ -1027,6 +1089,49 @@
       return chosen ? chosen.name : "";
     }
 
+    function populateCountrySelect(defaultCountry) {
+      const select = document.getElementById("fieldCountrySelect");
+      select.innerHTML = "";
+
+      const allCountries = [...POPULAR_COUNTRIES];
+      if (defaultCountry && !allCountries.includes(defaultCountry)) {
+        allCountries.unshift(defaultCountry);
+      }
+
+      allCountries.forEach(country => {
+        const opt = document.createElement("option");
+        opt.value = country;
+        opt.textContent = country;
+        if (country === defaultCountry) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      const customOpt = document.createElement("option");
+      customOpt.value = "__custom__";
+      customOpt.textContent = "Другая страна (указать вручную)...";
+      select.appendChild(customOpt);
+
+      handleCountryChange();
+    }
+
+    function handleCountryChange() {
+      const select = document.getElementById("fieldCountrySelect");
+      const customWrap = document.getElementById("customCountryWrap");
+      const customInput = document.getElementById("fieldCustomCountry");
+
+      if (select.value === "__custom__") {
+        customWrap.classList.add("visible");
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customWrap.classList.remove("visible");
+        customInput.required = false;
+        customInput.value = "";
+      }
+    }
+
     function renderMonthsBar() {
       const bar = document.getElementById("monthsBar");
       bar.innerHTML = "";
@@ -1113,12 +1218,13 @@
       document.getElementById("formContainer").style.display = "block";
       document.getElementById("successMessage").style.display = "none";
 
-      document.getElementById("fieldCountry").value = getSelectedCountryName();
+      populateCountrySelect(getSelectedCountryName());
       document.getElementById("fieldDate").value = getFormattedSelectedDate();
 
       document.getElementById("fieldDepartureCity").value = "";
       document.getElementById("fieldNights").value = "";
       document.getElementById("fieldTourists").value = "";
+      document.getElementById("fieldWishes").value = "";
 
       document.getElementById("tourModal").classList.add("open");
       document.body.style.overflow = "hidden";
@@ -1138,12 +1244,18 @@
     function submitTourForm(event) {
       event.preventDefault();
 
+      const countrySelect = document.getElementById("fieldCountrySelect").value;
+      const finalCountry = countrySelect === "__custom__"
+        ? document.getElementById("fieldCustomCountry").value.trim()
+        : countrySelect;
+
       const requestData = {
-        country: document.getElementById("fieldCountry").value,
+        country: finalCountry,
         date: document.getElementById("fieldDate").value,
         departureCity: document.getElementById("fieldDepartureCity").value,
         nights: document.getElementById("fieldNights").value,
         tourists: document.getElementById("fieldTourists").value,
+        wishes: document.getElementById("fieldWishes").value,
         contact: document.getElementById("fieldContact").value
       };
 
