@@ -6,21 +6,20 @@
   <title>Календарь путешествий — Тропический Атлас Вылетов</title>
   <style>
     :root {
-      --bg: #f0fdf9;
+      --bg: #f4f7f9;
       --surface: #ffffff;
-      --text: #064e3b;
-      --text-dark: #0f172a;
-      --muted: #475569;
-      --teal: #0d9488;
-      --emerald: #10b981;
-      --coral: #f97316;
-      --yellow: #eab308;
-      --sky: #0284c7;
-      --grad-tropics: linear-gradient(135deg, #0d9488 0%, #10b981 55%, #84cc16 100%);
-      --grad-sunset: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
-      --radius-xl: 28px;
-      --radius-lg: 20px;
-      --shadow: 0 20px 45px rgba(6, 78, 59, 0.08);
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --pill-bg: #dff7f2;
+      --pill-text: #0f766e;
+      --card-selected-bg: #f2fbf9;
+      --price-orange: #f97316;
+      --accent: #f59e0b;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 20px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -30,230 +29,121 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
       line-height: 1.5;
-      overflow-x: hidden;
+      padding-bottom: 60px;
     }
 
-    .bg-shape-1, .bg-shape-2 {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(110px);
-      z-index: -1;
-      opacity: 0.45;
-      pointer-events: none;
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0f172a 100%);
+      color: #ffffff;
+      padding: 36px 20px 52px;
+      text-align: center;
     }
 
-    .bg-shape-1 {
-      width: 520px;
-      height: 520px;
-      background: #99f6e4;
-      top: -150px;
-      left: -120px;
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
     }
 
-    .bg-shape-2 {
-      width: 480px;
-      height: 480px;
-      background: #fed7aa;
-      bottom: -120px;
-      right: -100px;
+    header h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: 16px;
+      color: #ccfbf1;
     }
 
     .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 20px 60px;
+      max-width: 1140px;
+      margin: -28px auto 0;
+      padding: 0 16px;
     }
 
-    /* Шапка */
-    header {
-      padding: 22px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 900;
-      font-size: 22px;
-      letter-spacing: -0.5px;
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--grad-tropics);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
-    }
-
-    .city-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1.5px solid #ccfbf1;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--teal);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-    }
-
-    .city-pill select {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--text);
-      cursor: pointer;
-      outline: none;
-    }
-
-    /* Баннер */
-    .hero-card {
-      background: var(--grad-tropics);
-      color: #fff;
-      border-radius: var(--radius-xl);
-      padding: 34px 38px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-      box-shadow: 0 22px 48px rgba(13, 148, 136, 0.24);
-    }
-
-    .hero-card h1 {
-      font-size: clamp(26px, 3.6vw, 42px);
-      font-weight: 900;
-      line-height: 1.1;
-      letter-spacing: -1px;
-      margin-bottom: 8px;
-    }
-
-    .hero-card p {
-      font-size: 16px;
-      opacity: 0.94;
-      max-width: 600px;
-    }
-
-    /* Лента месяцев (горизонтальный скролл / чипсы на весь год) */
-    .year-strip {
+    .months-bar {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 22px;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+      margin-bottom: 24px;
     }
 
-    .month-tab {
-      flex: 0 0 auto;
-      background: #fff;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 10px 18px;
+    .months-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .month-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      font-family: inherit;
-      text-align: left;
+      white-space: nowrap;
       transition: all 0.2s;
     }
 
-    .month-tab:hover {
-      border-color: var(--teal);
-      transform: translateY(-2px);
+    .month-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
 
-    .month-tab.active {
-      background: var(--text);
-      border-color: var(--text);
-      color: #fff;
-      box-shadow: 0 10px 22px rgba(6, 78, 59, 0.2);
+    .month-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
-    .month-tab strong {
-      display: block;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .month-tab span {
-      font-size: 11px;
-      opacity: 0.8;
-    }
-
-    /* Основной макет: календарь + шторка/панель снизу или справа */
-    .main-layout {
+    .main-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 24px;
       align-items: start;
     }
 
-    .cal-box {
-      background: var(--surface);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      box-shadow: var(--shadow);
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .cal-top {
+    .card-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .cal-top h2 {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .budget-filter {
-      display: flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 999px;
-    }
-
-    .b-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--muted);
-    }
-
-    .b-btn.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      gap: 8px;
     }
 
     .weekdays {
@@ -261,546 +151,844 @@
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
       font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
     }
 
-    .grid-days {
+    .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
-    .day-tile {
-      border: 2px solid #f1f5f9;
-      background: #f8fafc;
-      border-radius: 16px;
-      padding: 9px 7px;
-      min-height: 86px;
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      font-family: inherit;
-      text-align: left;
-      transition: all 0.2s;
-    }
-
-    .day-tile.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-    }
-
-    .day-tile:not(.empty):hover {
-      border-color: var(--teal);
-      background: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(13, 148, 136, 0.12);
-    }
-
-    .day-tile.active {
-      background: var(--grad-sunset);
-      border-color: transparent;
-      color: #fff;
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(249, 115, 22, 0.35);
-    }
-
-    .d-head {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      width: 100%;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s;
     }
 
-    .d-num {
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .d-temp {
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0.85;
-    }
-
-    .d-country {
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      width: 100%;
-    }
-
-    .d-price {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--teal);
-    }
-
-    .day-tile.active .d-price {
-      color: #fff;
-    }
-
-    /* Правая колонка с направлениями и параметрами */
-    .details-box {
-      background: var(--surface);
-      border-radius: var(--radius-xl);
-      padding: 26px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 20px;
-    }
-
-    .details-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .details-header h3 {
-      font-size: 21px;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .flight-tag {
-      background: #fef3c7;
-      color: #b45309;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .cards-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .route-card {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 15px;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .route-card:hover, .route-card.chosen {
-      border-color: var(--teal);
+    .day-cell:hover {
+      border-color: var(--primary);
       background: #f0fdfa;
     }
 
-    .route-top {
+    .day-cell.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 15px rgba(13, 148, 136, 0.3);
+    }
+
+    .day-cell.hot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--price-orange);
+      margin-top: 3px;
+    }
+
+    .day-cell.active.hot::after {
+      background: #ffffff;
+    }
+
+    .day-empty {
+      aspect-ratio: 1;
+    }
+
+    .calendar-legend {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
       gap: 8px;
     }
 
-    .route-title {
-      font-size: 16px;
-      font-weight: 800;
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--price-orange);
+      display: inline-block;
     }
 
-    .route-badge {
-      font-size: 11px;
-      font-weight: 800;
-      background: #ccfbf1;
-      color: #0f766e;
-      padding: 4px 9px;
+    .selected-date-badge {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      padding: 5px 14px;
       border-radius: 999px;
-    }
-
-    .route-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .route-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-    }
-
-    .route-price {
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--coral);
-    }
-
-    .form-box {
-      background: #f8fafc;
-      border-radius: 20px;
-      padding: 18px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .f-input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      background: #fff;
-    }
-
-    .f-input:focus {
-      outline: none;
-      border-color: var(--teal);
-    }
-
-    .btn-go {
-      width: 100%;
-      background: var(--grad-sunset);
-      color: #fff;
-      border: none;
-      padding: 14px;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(249, 115, 22, 0.3);
-      transition: transform 0.2s;
-    }
-
-    .btn-go:hover {
-      transform: translateY(-1px);
-    }
-
-    .ok-alert {
-      display: none;
-      margin-top: 10px;
-      background: #dcfce7;
-      color: #166534;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
     }
 
-    @media (max-width: 980px) {
-      .main-layout {
+    /* Карточки стран как на скриншоте оригинала (без времени перелёта и без цены) */
+    .destinations-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .country-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .country-card:hover {
+      border-color: #99f6e4;
+      background: #f8fffe;
+    }
+
+    .country-card.selected {
+      background: var(--card-selected-bg);
+      border: 2px solid var(--primary);
+    }
+
+    .country-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .country-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .country-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.03em;
+    }
+
+    .flight-pill {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      line-height: 1.3;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .country-desc {
+      font-size: 15px;
+      color: #475569;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .country-card-footer {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .select-hint {
+      font-size: 15px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .country-card.selected .select-hint {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* Блок обратной связи — ТОЛЬКО кнопка "Подобрать тур" */
+    .cta-section {
+      margin-top: 28px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .btn-tour-large {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.42);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-tour-large:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    /* Модальное окно обратной связи */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: #ffffff;
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    .modal-window h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .form-group input[readonly] {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: default;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .form-row {
         grid-template-columns: 1fr;
-      }
-      .details-box {
-        position: static;
       }
     }
 
-    @media (max-width: 600px) {
-      .day-tile {
-        min-height: 64px;
-        padding: 6px 4px;
-      }
-      .d-country, .d-temp {
-        display: none;
-      }
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      opacity: 0.94;
+    }
+
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .success-message h3 {
+      font-size: 20px;
+      color: #0f766e;
+      margin-bottom: 8px;
     }
   </style>
 </head>
 <body>
 
-  <div class="bg-shape-1"></div>
-  <div class="bg-shape-2"></div>
+  <header>
+    <div class="brand-badge">🌴 Календарь путешествий</div>
+    <h1>Тропический календарь лучших вылетов 2027</h1>
+    <p>Выберите месяц в ленте ниже и нажмите на удобную дату в календаре — покажем, куда выгоднее и комфортнее всего улететь именно в этот день.</p>
+  </header>
 
-  <div class="container">
-    <header>
-      <a href="#" class="brand">
-        <span class="brand-icon">🌴</span>
-        Календарь путешествий
-      </a>
+  <main class="container">
+    <div class="months-bar" id="monthsBar"></div>
 
-      <div class="city-pill">
-        <span>🛫 Вылет из:</span>
-        <select id="citySelect">
-          <option value="Новосибирск" selected>Новосибирск (OVB)</option>
-          <option value="Москва">Москва (MOW)</option>
-          <option value="Екатеринбург">Екатеринбург (SVX)</option>
-          <option value="Санкт-Петербург">Санкт-Петербург (LED)</option>
-        </select>
-      </div>
-    </header>
-
-    <section class="hero-card">
-      <div>
-        <h1>Тропический календарь лучших вылетов 2027</h1>
-        <p>Выберите месяц в ленте ниже и нажмите на удобную дату в календаре — покажем, куда выгоднее и комфортнее всего улететь именно в этот день.</p>
-      </div>
-    </section>
-
-    <!-- Лента всех 12 месяцев 2027 года -->
-    <div class="year-strip" id="yearStrip"></div>
-
-    <div class="main-layout">
-      <!-- Календарь -->
-      <div class="cal-box">
-        <div class="cal-top">
-          <h2 id="currentMonthLabel">Январь 2027</h2>
-          <div class="budget-filter" id="budgetFilter">
-            <button type="button" class="b-btn active" data-tier="all">Все цены</button>
-            <button type="button" class="b-btn" data-tier="eco">До 85 000 ₽</button>
-            <button type="button" class="b-btn" data-tier="lux">Премиум 5★</button>
-          </div>
+    <div class="main-grid">
+      <section class="card-panel">
+        <div class="panel-title">
+          <span id="currentMonthTitle">Январь 2027</span>
         </div>
-
         <div class="weekdays">
-          <div>ПН</div>
-          <div>ВТ</div>
-          <div>СР</div>
-          <div>ЧТ</div>
-          <div>ПТ</div>
-          <div style="color:#f97316;">СБ</div>
-          <div style="color:#f97316;">ВС</div>
+          <div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div>ВС</div>
         </div>
+        <div class="days-grid" id="daysGrid"></div>
+        <div class="calendar-legend">
+          <span class="legend-dot"></span> Рекомендованные даты вылетов
+        </div>
+      </section>
 
-        <div class="grid-days" id="gridDays"></div>
+      <section class="card-panel">
+        <div class="panel-title">
+          <span>Рекомендации на дату</span>
+          <span class="selected-date-badge" id="selectedDateBadge">14 января 2027</span>
+        </div>
+        <div class="destinations-list" id="destinationsList"></div>
+      </section>
+    </div>
+
+    <!-- В форме обратной связи оставлена ТОЛЬКО кнопка "Подобрать тур" -->
+    <section class="cta-section">
+      <button type="button" class="btn-tour-large" onclick="openTourModal()">
+        Подобрать тур ☀
+      </button>
+    </section>
+  </main>
+
+  <!-- Модальное окно обратной связи -->
+  <div class="modal-overlay" id="tourModal" onclick="handleBackdropClick(event)">
+    <div class="modal-window">
+      <button type="button" class="modal-close" onclick="closeTourModal()" aria-label="Закрыть">&times;</button>
+
+      <div id="formContainer">
+        <h2>Подбор тура ☀️</h2>
+        <p class="modal-subtitle">Проверьте выбранные направление и дату, затем заполните параметры поездки</p>
+
+        <form id="tourForm" onsubmit="submitTourForm(event)">
+          <div class="form-group">
+            <label for="fieldCountry">Выбранная страна</label>
+            <input type="text" id="fieldCountry" name="country" readonly />
+          </div>
+
+          <div class="form-group">
+            <label for="fieldDate">Дата вылета из календаря</label>
+            <input type="text" id="fieldDate" name="date" readonly />
+          </div>
+
+          <div class="form-group">
+            <label for="fieldDepartureCity">Город вылета *</label>
+            <input type="text" id="fieldDepartureCity" name="departureCity" required placeholder="Укажите город вылета" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fieldNights">Количество ночей *</label>
+              <input type="number" id="fieldNights" name="nights" min="1" max="60" required placeholder="Например: 10" />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldTourists">Количество туристов *</label>
+              <input type="text" id="fieldTourists" name="tourists" required placeholder="Например: 2 взр. + 1 реб." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldContact">Телефон или мессенджер (WhatsApp / Telegram) *</label>
+            <input type="text" id="fieldContact" name="contact" required placeholder="+7 (___) ___-__-__ или @username" />
+          </div>
+
+          <button type="submit" class="btn-submit">Подобрать тур</button>
+        </form>
       </div>
 
-      <!-- Правая панель выбора -->
-      <aside class="details-box" id="detailsBox">
-        <div class="details-header">
-          <div>
-            <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Рекомендации на дату</div>
-            <h3 id="pickedDateHeader">14 января 2027</h3>
-          </div>
-          <span class="flight-tag" id="flightTag">Прямой рейс</span>
-        </div>
-
-        <div class="cards-stack" id="cardsStack"></div>
-
-        <form class="form-box" id="quickForm">
-          <div class="form-grid">
-            <input type="text" class="f-input" id="selectedPlaceInput" placeholder="Выбранная страна" required />
-            <select class="f-input" id="touristsSelect">
-              <option value="2 взрослых • 9 ночей">2 взр. • 9 ночей</option>
-              <option value="2 взрослых • 11 ночей" selected>2 взр. • 11 ночей</option>
-              <option value="2 взр. + 1 реб. • 10 ночей">2 взр. + 1 реб. • 10 ночей</option>
-              <option value="1 взрослый • 7 ночей">1 взр. • 7 ночей</option>
-            </select>
-          </div>
-          <div class="form-grid">
-            <input type="text" class="f-input" id="contactInput" placeholder="Telegram / WhatsApp / Тел." required />
-            <button type="submit" class="btn-go">Подобрать тур ☀️</button>
-          </div>
-          <div class="ok-alert" id="okAlert"></div>
-        </form>
-      </aside>
+      <div class="success-message" id="successMessage">
+        <h3>Заявка отправлена! ✈️</h3>
+        <p style="color: #475569; margin-bottom: 18px;">Мы получили ваши параметры и скоро свяжемся с вами с подборкой туров.</p>
+        <button type="button" class="btn-tour-large" style="padding: 12px 24px; font-size: 15px;" onclick="closeTourModal()">Вернуться к календарю</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const monthsMeta = [
-      { name: "Январь", gen: "января", tag: "Тропики", temp: "+30°" },
-      { name: "Февраль", gen: "февраля", tag: "Океан", temp: "+31°" },
-      { name: "Март", gen: "марта", tag: "Солнце", temp: "+28°" },
-      { name: "Апрель", gen: "апреля", tag: "Весна", temp: "+26°" },
-      { name: "Май", gen: "мая", tag: "Море", temp: "+27°" },
-      { name: "Июнь", gen: "июня", tag: "Лето", temp: "+30°" },
-      { name: "Июль", gen: "июля", tag: "Жара", temp: "+32°" },
-      { name: "Август", gen: "августа", tag: "Пляж", temp: "+33°" },
-      { name: "Сентябрь", gen: "сентября", tag: "Бархат", temp: "+29°" },
-      { name: "Октябрь", gen: "октября", tag: "Тепло", temp: "+30°" },
-      { name: "Ноябрь", gen: "ноября", tag: "Азия", temp: "+31°" },
-      { name: "Декабрь", gen: "декабря", tag: "Зима у моря", temp: "+30°" }
+    const MONTHS_2027 = [
+      { name: "Январь", genitive: "января", days: 31, firstDayOffset: 4 },
+      { name: "Февраль", genitive: "февраля", days: 28, firstDayOffset: 0 },
+      { name: "Март", genitive: "марта", days: 31, firstDayOffset: 0 },
+      { name: "Апрель", genitive: "апреля", days: 30, firstDayOffset: 3 },
+      { name: "Май", genitive: "мая", days: 31, firstDayOffset: 5 },
+      { name: "Июнь", genitive: "июня", days: 30, firstDayOffset: 1 },
+      { name: "Июль", genitive: "июля", days: 31, firstDayOffset: 3 },
+      { name: "Август", genitive: "августа", days: 31, firstDayOffset: 6 },
+      { name: "Сентябрь", genitive: "сентября", days: 30, firstDayOffset: 2 },
+      { name: "Октябрь", genitive: "октября", days: 31, firstDayOffset: 4 },
+      { name: "Ноябрь", genitive: "ноября", days: 30, firstDayOffset: 0 },
+      { name: "Декабрь", genitive: "декабря", days: 31, firstDayOffset: 2 }
     ];
 
-    const destinationsBySeason = {
-      winter: [
-        { flag: "🇹🇭", title: "Таиланд (Пхукет)", temp: "+31°C", flight: "Прямой рейс ~7.5 ч", tier: "lux", price: 94000, desc: "Сухой сезон, спокойное море и белоснежные пляжи Ката и Карон." },
-        { flag: "🇻🇳", title: "Вьетнам (Нячанг / Фукуок)", temp: "+30°C", flight: "Прямой / чартер", tier: "eco", price: 82000, desc: "Тёплое море, свежие морепродукты и отличные отели на первой линии." },
-        { flag: "🇦🇪", title: "ОАЭ (Дубай / Шарджа)", temp: "+25°C", flight: "Прямой рейс ~5.5 ч", tier: "eco", price: 78000, desc: "Комфортная солнечная погода без изнуряющего зноя, шопинг и пляжи." }
+    const SEASONAL_DESTINATIONS = {
+      0: [
+        {
+          code: "TH",
+          name: "Таиланд (Пхукет)",
+          pill: "+31°C",
+          desc: "Сухой сезон, спокойное море и белоснежные пляжи Ката и Карон."
+        },
+        {
+          code: "VN",
+          name: "Вьетнам (Нячанг / Фукуок)",
+          pill: "+30°C",
+          desc: "Тёплое море, свежие морепродукты и отличные отели на первой линии."
+        },
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Шарджа)",
+          pill: "+25°C",
+          desc: "Комфортная солнечная погода без изнуряющего зноя, шопинг и пляжи."
+        }
       ],
-      spring: [
-        { flag: "🇹🇷", title: "Турция (Анталья / Белек)", temp: "+25°C", flight: "Прямой рейс ~5.5 ч", tier: "eco", price: 69000, desc: "Начало пляжного сезона, цветущие сады и выгодные цены на Ultra All Inclusive." },
-        { flag: "🇪🇬", title: "Египет (Шарм-эль-Шейх)", temp: "+29°C", flight: "Прямой рейс ~6.5 ч", tier: "eco", price: 74000, desc: "Тёплое Красное море, коралловые рифы и семейные отели с аквапарками." },
-        { flag: "🇨🇳", title: "Китай (о. Хайнань)", temp: "+29°C", flight: "Прямой рейс ~6 ч", tier: "lux", price: 88000, desc: "Бухта Ялунвань, термальные источники и тропические парки." }
+      1: [
+        {
+          code: "TH",
+          name: "Таиланд (Пхукет / Паттайя)",
+          pill: "+32°C",
+          desc: "Пик сухого сезона, прозрачная вода и идеальные условия для экскурсий по островам."
+        },
+        {
+          code: "LK",
+          name: "Шри-Ланка (Унаватуна)",
+          pill: "+30°C",
+          desc: "Спокойный Индийский океан на юго-западном побережье, черепахи и чайные плантации."
+        },
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Абу-Даби)",
+          pill: "+26°C",
+          desc: "Отличное время для прогулок, парков развлечений и комфортного пляжного отдыха."
+        }
       ],
-      summer: [
-        { flag: "🇹🇷", title: "Турция (Кемер / Бодрум)", temp: "+32°C", flight: "Прямой рейс ~5.5 ч", tier: "lux", price: 89000, desc: "Хвойные бухты, кристальная вода и насыщенный отдых для всей семьи." },
-        { flag: "🇬🇪", title: "Грузия (Батуми)", temp: "+28°C", flight: "Удобный перелёт", tier: "eco", price: 61000, desc: "Море, горы, колоритная кухня и прогулки по вечернему бульвару." },
-        { flag: "🇷🇺", title: "Алтай / Горный курорт", temp: "+25°C", flight: "Без перелёта / авто", tier: "eco", price: 48000, desc: "Бирюзовая Катунь, эко-отели, рафтинг и панорамные маршруты." }
+      2: [
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Рас-эль-Хайма)",
+          pill: "+28°C",
+          desc: "Море быстро прогревается, наступает идеальный весенний пляжный сезон."
+        },
+        {
+          code: "TH",
+          name: "Таиланд (Пхукет)",
+          pill: "+32°C",
+          desc: "Солнечная погода, тёплое Андаманское море и большой выбор отелей."
+        },
+        {
+          code: "EG",
+          name: "Египет (Шарм-эль-Шейх)",
+          pill: "+27°C",
+          desc: "Весеннее тепло, богатые коралловые рифы и формат «всё включено»."
+        }
       ],
-      autumn: [
-        { flag: "🇹🇷", title: "Турция (Сиде / Аланья)", temp: "+28°C", flight: "Прямой рейс ~5.5 ч", tier: "eco", price: 72000, desc: "Бархатный сезон: мягкое солнце, очень тёплое море и спокойная атмосфера." },
-        { flag: "🇦🇪", title: "ОАЭ (Рас-эль-Хайма)", temp: "+31°C", flight: "Прямой рейс ~5.5 ч", tier: "lux", price: 87000, desc: "Идеальное время для пляжного отдыха в Эмиратах и семейных курортов." },
-        { flag: "🇹🇭", title: "Таиланд (Пхукет)", temp: "+31°C", flight: "Прямой рейс ~7.5 ч", tier: "lux", price: 92000, desc: "Старт высокого сезона, ясное небо и свежее Андаманское море." }
+      3: [
+        {
+          code: "EG",
+          name: "Египет (Шарм-эль-Шейх / Хургада)",
+          pill: "+29°C",
+          desc: "Идеальная температура воздуха и Красного моря для отдыха всей семьёй."
+        },
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Фуджейра)",
+          pill: "+31°C",
+          desc: "Жаркое солнце, тёплый залив и выгодные весенние тарифы на отели 5★."
+        },
+        {
+          code: "TR",
+          name: "Турция (Анталья / Белек)",
+          pill: "+23°C",
+          desc: "Открытие сезона, свежий морской воздух и отели с подогреваемыми бассейнами."
+        }
+      ],
+      4: [
+        {
+          code: "TR",
+          name: "Турция (Кемер / Белек / Сиде)",
+          pill: "+26°C",
+          desc: "Комфортное начало лета, цветущая природа и система «ультра всё включено»."
+        },
+        {
+          code: "EG",
+          name: "Египет (Хургада)",
+          pill: "+31°C",
+          desc: "Песчаные пляжи с пологим входом, аквапарки и тёплое Красное море."
+        },
+        {
+          code: "VN",
+          name: "Вьетнам (Нячанг)",
+          pill: "+31°C",
+          desc: "Сухой солнечный сезон, спокойная бухта и разнообразная азиатская кухня."
+        }
+      ],
+      5: [
+        {
+          code: "TR",
+          name: "Турция (Анталья / Бодрум)",
+          pill: "+30°C",
+          desc: "Разгар пляжного сезона, тёплое море и насыщенная анимация для детей и взрослых."
+        },
+        {
+          code: "RU",
+          name: "Россия (Сочи / Сириус)",
+          pill: "+26°C",
+          desc: "Начало купального сезона, прогулки по набережным и поездки в Красную Поляну."
+        },
+        {
+          code: "AB",
+          name: "Абхазия (Гагра / Пицунда)",
+          pill: "+26°C",
+          desc: "Реликтовые сосновые рощи у самого берега и чистое Чёрное море."
+        }
+      ],
+      6: [
+        {
+          code: "TR",
+          name: "Турция (Белек / Сиде / Аланья)",
+          pill: "+33°C",
+          desc: "Максимально тёплое Средиземное море и большой выбор семейных клубных отелей."
+        },
+        {
+          code: "RU",
+          name: "Россия (Сочи / Красная Поляна)",
+          pill: "+28°C",
+          desc: "Пик летнего сезона: сочетание пляжного отдыха на побережье и горных маршрутов."
+        },
+        {
+          code: "ID",
+          name: "Индонезия (Бали)",
+          pill: "+29°C",
+          desc: "Сухой сезон на острове, комфортная влажность, океан, водопады и виллы в Убуде."
+        }
+      ],
+      7: [
+        {
+          code: "TR",
+          name: "Турция (Мармарис / Фетхие)",
+          pill: "+33°C",
+          desc: "Живописные бухты Эгейского побережья, сосновые горы и бирюзовая вода."
+        },
+        {
+          code: "RU",
+          name: "Россия (Сочи / Геленджик)",
+          pill: "+29°C",
+          desc: "Тёплое море, южные фрукты и развитая инфраструктура курортов Краснодарского края."
+        },
+        {
+          code: "CN",
+          name: "Китай (о. Хайнань)",
+          pill: "+31°C",
+          desc: "Тропические пляжи Саньи, термальные источники и оздоровительные центры."
+        }
+      ],
+      8: [
+        {
+          code: "TR",
+          name: "Турция (Кемер / Белек)",
+          pill: "+30°C",
+          desc: "Бархатный сезон: мягкое солнце без летнего зноя и очень тёплое море."
+        },
+        {
+          code: "RU",
+          name: "Россия (Сочи / Адлер)",
+          pill: "+26°C",
+          desc: "Самое комфортное время на побережье: спокойная атмосфера и тёплая вода."
+        },
+        {
+          code: "EG",
+          name: "Египет (Шарм-эль-Шейх)",
+          pill: "+32°C",
+          desc: "Спад летней жары, великолепный подводный мир и отели с домашними рифами."
+        }
+      ],
+      9: [
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Абу-Даби)",
+          pill: "+32°C",
+          desc: "Открытие лучшего сезона в Эмиратах: тёплый залив и комфортные вечера."
+        },
+        {
+          code: "EG",
+          name: "Египет (Хургада / Шарм-эль-Шейх)",
+          pill: "+30°C",
+          desc: "Бархатное тепло, идеальные условия для осенних каникул с детьми."
+        },
+        {
+          code: "CN",
+          name: "Китай (о. Хайнань)",
+          pill: "+29°C",
+          desc: "Комфортная тропическая погода, песчаные бухты Ялонг Бэй и Дадунхай."
+        }
+      ],
+      10: [
+        {
+          code: "TH",
+          name: "Таиланд (Пхукет / Паттайя)",
+          pill: "+31°C",
+          desc: "Начало высокого сухого сезона, спокойное море и солнечные дни."
+        },
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Рас-эль-Хайма)",
+          pill: "+29°C",
+          desc: "Идеальная температура воздуха и воды для пляжного отдыха и экскурсий."
+        },
+        {
+          code: "EG",
+          name: "Египет (Шарм-эль-Шейх)",
+          pill: "+27°C",
+          desc: "Защищённые от ветра бухты Наама Бэй и Шарм-эль-Майя, тёплое море."
+        }
+      ],
+      11: [
+        {
+          code: "TH",
+          name: "Таиланд (Пхукет)",
+          pill: "+31°C",
+          desc: "Сухой сезон, спокойное море и белоснежные пляжи Ката и Карон."
+        },
+        {
+          code: "VN",
+          name: "Вьетнам (Фукуок / Нячанг)",
+          pill: "+30°C",
+          desc: "Солнечный тропический декабрь, тёплое море и свежие морепродукты."
+        },
+        {
+          code: "AE",
+          name: "ОАЭ (Дубай / Шарджа)",
+          pill: "+26°C",
+          desc: "Предновогодняя атмосфера, комфортная погода для пляжа и шопинга."
+        }
       ]
     };
 
-    function getSeasonKey(m) {
-      if (m === 11 || m <= 1) return "winter";
-      if (m >= 2 && m <= 4) return "spring";
-      if (m >= 5 && m <= 7) return "summer";
-      return "autumn";
+    let selectedMonthIndex = 0;
+    let selectedDay = 14;
+    let selectedCountryIndex = 0;
+
+    function getFormattedSelectedDate() {
+      const m = MONTHS_2027[selectedMonthIndex];
+      return `${selectedDay} ${m.genitive} 2027`;
     }
 
-    let selectedMonth = 0;
-    let selectedDay = 14;
-    let budgetTier = "all";
-    const year = 2027;
+    function getSelectedCountryName() {
+      const items = SEASONAL_DESTINATIONS[selectedMonthIndex] || SEASONAL_DESTINATIONS[0];
+      const chosen = items[selectedCountryIndex] || items[0];
+      return chosen ? chosen.name : "";
+    }
 
-    function renderYearStrip() {
-      const strip = document.getElementById("yearStrip");
-      strip.innerHTML = "";
-      monthsMeta.forEach((m, idx) => {
+    function renderMonthsBar() {
+      const bar = document.getElementById("monthsBar");
+      bar.innerHTML = "";
+      MONTHS_2027.forEach((m, index) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "month-tab" + (idx === selectedMonth ? " active" : "");
-        btn.innerHTML = `<strong>${m.name}</strong><span>${m.tag} • ${m.temp}</span>`;
+        btn.className = "month-btn" + (index === selectedMonthIndex ? " active" : "");
+        btn.textContent = m.name;
         btn.onclick = () => {
-          selectedMonth = idx;
-          selectedDay = 12;
-          renderAll();
+          selectedMonthIndex = index;
+          selectedCountryIndex = 0;
+          if (selectedDay > m.days) selectedDay = m.days;
+          renderMonthsBar();
+          renderCalendar();
+          renderDestinations();
         };
-        strip.appendChild(btn);
+        bar.appendChild(btn);
       });
     }
 
     function renderCalendar() {
-      document.getElementById("currentMonthLabel").textContent = `${monthsMeta[selectedMonth].name} ${year}`;
-      const grid = document.getElementById("gridDays");
+      const m = MONTHS_2027[selectedMonthIndex];
+      document.getElementById("currentMonthTitle").textContent = `${m.name} 2027`;
+
+      const grid = document.getElementById("daysGrid");
       grid.innerHTML = "";
 
-      const firstDay = new Date(year, selectedMonth, 1).getDay();
-      const offset = firstDay === 0 ? 6 : firstDay - 1;
-      const daysCount = new Date(year, selectedMonth + 1, 0).getDate();
-
-      const seasonList = destinationsBySeason[getSeasonKey(selectedMonth)];
-
-      for (let i = 0; i < offset; i++) {
+      for (let i = 0; i < m.firstDayOffset; i++) {
         const empty = document.createElement("div");
-        empty.className = "day-tile empty";
+        empty.className = "day-empty";
         grid.appendChild(empty);
       }
 
-      for (let d = 1; d <= daysCount; d++) {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = "day-tile" + (d === selectedDay ? " active" : "");
-
-        const spot = seasonList[d % seasonList.length];
-        const dayPrice = spot.price + ((d % 4) - 1) * 2000;
-
-        tile.innerHTML = `
-          <div class="d-head">
-            <span class="d-num">${d}</span>
-            <span class="d-temp">${spot.temp}</span>
-          </div>
-          <div class="d-country">${spot.flag} ${spot.title.split(" ")[0]}</div>
-          <div class="d-price">от ${(dayPrice / 1000).toFixed(0)}к ₽</div>
-        `;
-
-        tile.onclick = () => {
+      for (let d = 1; d <= m.days; d++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        const isHot = (d % 4 === 2 || d === 14);
+        cell.className = "day-cell" + (d === selectedDay ? " active" : "") + (isHot ? " hot" : "");
+        cell.textContent = d;
+        cell.onclick = () => {
           selectedDay = d;
           renderCalendar();
-          renderDetails();
-          if (window.innerWidth <= 980) {
-            document.getElementById("detailsBox").scrollIntoView({ behavior: "smooth" });
-          }
+          renderDestinations();
         };
-
-        grid.appendChild(tile);
+        grid.appendChild(cell);
       }
     }
 
-    function renderDetails() {
-      const city = document.getElementById("citySelect").value;
-      document.getElementById("pickedDateHeader").textContent = `${selectedDay} ${monthsMeta[selectedMonth].gen} ${year}`;
-      document.getElementById("flightTag").textContent = `Из г. ${city}`;
+    function renderDestinations() {
+      const dateText = getFormattedSelectedDate();
+      document.getElementById("selectedDateBadge").textContent = dateText;
 
-      const list = destinationsBySeason[getSeasonKey(selectedMonth)];
-      const filtered = budgetTier === "all" ? list : list.filter(i => i.tier === budgetTier);
-      const finalItems = filtered.length ? filtered : list;
+      const list = document.getElementById("destinationsList");
+      list.innerHTML = "";
 
-      const stack = document.getElementById("cardsStack");
-      stack.innerHTML = "";
-
-      finalItems.forEach((item, idx) => {
-        const priceVal = (item.price + ((selectedDay % 5) - 2) * 1500).toLocaleString("ru-RU");
+      const items = SEASONAL_DESTINATIONS[selectedMonthIndex] || SEASONAL_DESTINATIONS[0];
+      items.forEach((item, idx) => {
+        const isSelected = idx === selectedCountryIndex;
         const card = document.createElement("div");
-        card.className = "route-card" + (idx === 0 ? " chosen" : "");
-        card.innerHTML = `
-          <div class="route-top">
-            <div class="route-title">${item.flag} ${item.title}</div>
-            <span class="route-badge">${item.temp} • ${item.flight}</span>
-          </div>
-          <div class="route-desc">${item.desc}</div>
-          <div class="route-bottom">
-            <span style="color:var(--muted); font-weight:600;">Нажмите, чтобы выбрать</span>
-            <span class="route-price">от ${priceVal} ₽</span>
-          </div>
-        `;
-
+        card.className = "country-card" + (isSelected ? " selected" : "");
         card.onclick = () => {
-          document.querySelectorAll(".route-card").forEach(c => c.classList.remove("chosen"));
-          card.classList.add("chosen");
-          document.getElementById("selectedPlaceInput").value = item.title;
+          selectedCountryIndex = idx;
+          renderDestinations();
         };
 
-        if (idx === 0) {
-          document.getElementById("selectedPlaceInput").value = item.title;
-        }
-
-        stack.appendChild(card);
+        card.innerHTML = `
+          <div class="country-card-header">
+            <div class="country-title">
+              <span class="country-code">${item.code}</span>
+              <span>${item.name}</span>
+            </div>
+            <div class="flight-pill">${item.pill}</div>
+          </div>
+          <p class="country-desc">${item.desc}</p>
+          <div class="country-card-footer">
+            <span class="select-hint">${isSelected ? "Выбрано ✓" : "Нажмите, чтобы выбрать"}</span>
+          </div>
+        `;
+        list.appendChild(card);
       });
     }
 
-    document.querySelectorAll(".b-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".b-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        budgetTier = btn.dataset.tier;
-        renderDetails();
-      };
-    });
+    function openTourModal() {
+      document.getElementById("formContainer").style.display = "block";
+      document.getElementById("successMessage").style.display = "none";
 
-    document.getElementById("citySelect").onchange = renderDetails;
+      document.getElementById("fieldCountry").value = getSelectedCountryName();
+      document.getElementById("fieldDate").value = getFormattedSelectedDate();
 
-    document.getElementById("quickForm").onsubmit = (e) => {
-      e.preventDefault();
-      const city = document.getElementById("citySelect").value;
-      const place = document.getElementById("selectedPlaceInput").value;
-      const tourists = document.getElementById("touristsSelect").value;
-      const contact = document.getElementById("contactInput").value;
-      const dateStr = `${selectedDay} ${monthsMeta[selectedMonth].gen} ${year}`;
+      document.getElementById("fieldDepartureCity").value = "";
+      document.getElementById("fieldNights").value = "";
+      document.getElementById("fieldTourists").value = "";
 
-      const ok = document.getElementById("okAlert");
-      ok.textContent = `Запрос принят! Вылет из г. ${city} (${dateStr}) в ${place} (${tourists}). Подборку отправим на ${contact}.`;
-      ok.style.display = "block";
-    };
-
-    function renderAll() {
-      renderYearStrip();
-      renderCalendar();
-      renderDetails();
+      document.getElementById("tourModal").classList.add("open");
     }
 
-    renderAll();
+    function closeTourModal() {
+      document.getElementById("tourModal").classList.remove("open");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === "tourModal") {
+        closeTourModal();
+      }
+    }
+
+    function submitTourForm(event) {
+      event.preventDefault();
+
+      const requestData = {
+        country: document.getElementById("fieldCountry").value,
+        date: document.getElementById("fieldDate").value,
+        departureCity: document.getElementById("fieldDepartureCity").value,
+        nights: document.getElementById("fieldNights").value,
+        tourists: document.getElementById("fieldTourists").value,
+        contact: document.getElementById("fieldContact").value
+      };
+
+      console.log("Заявка на подбор тура:", requestData);
+
+      document.getElementById("formContainer").style.display = "none";
+      document.getElementById("successMessage").style.display = "block";
+    }
+
+    renderMonthsBar();
+    renderCalendar();
+    renderDestinations();
   </script>
 </body>
 </html>
