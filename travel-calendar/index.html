@@ -1241,7 +1241,7 @@
       }
     }
 
-        function submitTourForm(event) {
+    function submitTourForm(event) {
       event.preventDefault();
 
       const countrySelect = document.getElementById("fieldCountrySelect").value;
@@ -1252,38 +1252,22 @@
       const requestData = {
         country: finalCountry,
         date: document.getElementById("fieldDate").value,
-        departureCity: document.getElementById("fieldDepartureCity").value.trim(),
-        nights: document.getElementById("fieldNights").value.trim(),
-        tourists: document.getElementById("fieldTourists").value.trim(),
-        wishes: document.getElementById("fieldWishes").value.trim(),
-        contact: document.getElementById("fieldContact").value.trim()
+        departureCity: document.getElementById("fieldDepartureCity").value,
+        nights: document.getElementById("fieldNights").value,
+        tourists: document.getElementById("fieldTourists").value,
+        wishes: document.getElementById("fieldWishes").value,
+        contact: document.getElementById("fieldContact").value
       };
 
-      // Формируем текст сообщения для Telegram
-      const messageLines = [
-        "🌴 Новая заявка с Календаря путешествий 2027:",
-        "",
-        `🌍 Страна: ${requestData.country || "Не указана"}`,
-        `📅 Дата вылета: ${requestData.date || "Не указана"}`,
-        `🛫 Город вылета: ${requestData.departureCity}`,
-        `🌙 Количество ночей: ${requestData.nights}`,
-        `👥 Туристы: ${requestData.tourists}`,
-        requestData.wishes ? `💬 Пожелания: ${requestData.wishes}` : null,
-        `📞 Контакт клиента: ${requestData.contact}`
-      ].filter(Boolean); // Убирает пустую строку пожеланий, если клиент ничего не написал
+      console.log("Заявка на подбор тура:", requestData);
 
-      const telegramPhone = "+79852555119";
-      const encodedText = encodeURIComponent(messageLines.join("\n"));
-      const telegramUrl = `https://t.me{telegramPhone}?text=${encodedText}`;
-
-      // Открываем Telegram с готовым текстом заявки
-      window.open(telegramUrl, "_blank");
-
-      // Показываем экран успеха на сайте
       document.getElementById("formContainer").style.display = "none";
       document.getElementById("successMessage").style.display = "block";
     }
 
+    renderMonthsBar();
+    renderCalendar();
+    renderDestinations();
   </script>
 </body>
 </html>
