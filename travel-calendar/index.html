@@ -1268,6 +1268,42 @@
     renderMonthsBar();
     renderCalendar();
     renderDestinations();
+    <?php
+$token = "9076357226:AAE55jOMp9QJ1000ii2hahIWhZ_6-xSSCHk";
+$chat_id = "6365328388";
+
+// Получаем JSON от фронтенда
+$data = json_decode(file_get_contents('php://input'), true);
+
+if ($data) {
+    $text = "<b>🌴 Новая заявка на подбор тура!</b>\n\n"
+          . "<b>Страна:</b> " . htmlspecialchars($data['country']) . "\n"
+          . "<b>Дата вылета:</b> " . htmlspecialchars($data['date']) . "\n"
+          . "<b>Город вылета:</b> " . htmlspecialchars($data['city']) . "\n"
+          . "<b>Ночей:</b> " . htmlspecialchars($data['nights']) . "\n"
+          . "<b>Туристов:</b> " . htmlspecialchars($data['tourists']) . "\n"
+          . "<b>Пожелания:</b> " . htmlspecialchars($data['wishes']) . "\n"
+          . "<b>Контакт:</b> " . htmlspecialchars($data['contact']);
+
+    $url = "https://telegram.org{$token}/sendMessage";
+    $post_fields = [
+        'chat_id' => $chat_id,
+        'text' => $text,
+        'parse_mode' => 'HTML'
+    ];
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_POST, 1);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_fields);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $result = curl_exec($ch);
+    curl_close($ch);
+
+    echo $result;
+}
+?>
+
   </script>
 </body>
 </html>
