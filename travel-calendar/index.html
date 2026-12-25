@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>Календарь путешествий — Тропический Атлас Вылетов</title>
   <style>
     :root {
@@ -26,6 +26,12 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
     }
 
     body {
@@ -33,13 +39,16 @@
       background-color: var(--bg);
       color: var(--text-main);
       line-height: 1.5;
-      padding-bottom: 60px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      width: 100%;
     }
 
+    /* Шапка */
     header {
       background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0f172a 100%);
       color: #ffffff;
-      padding: 36px 20px 52px;
+      padding: calc(28px + env(safe-area-inset-top)) 16px 46px;
       text-align: center;
     }
 
@@ -47,43 +56,51 @@
       display: inline-block;
       background: rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(6px);
-      padding: 6px 16px;
+      -webkit-backdrop-filter: blur(6px);
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     header h1 {
-      font-size: clamp(26px, 4vw, 38px);
+      font-size: clamp(22px, 5.2vw, 38px);
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     header p {
       max-width: 650px;
       margin: 0 auto;
-      font-size: 16px;
+      font-size: clamp(14px, 3.6vw, 16px);
       color: #ccfbf1;
+      line-height: 1.45;
     }
 
+    /* Контейнер */
     .container {
       max-width: 1140px;
-      margin: -28px auto 0;
+      margin: -24px auto 0;
       padding: 0 16px;
+      width: 100%;
     }
 
+    /* Лента месяцев */
     .months-bar {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 10px;
       box-shadow: var(--shadow);
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
       scrollbar-width: none;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .months-bar::-webkit-scrollbar {
@@ -94,13 +111,16 @@
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text-main);
-      padding: 10px 16px;
+      padding: 10px 15px;
+      min-height: 42px;
       border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      scroll-snap-align: start;
       transition: all 0.2s;
+      flex-shrink: 0;
     }
 
     .month-btn:hover {
@@ -114,31 +134,27 @@
       border-color: var(--primary);
     }
 
+    /* Основная сетка */
     .main-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 24px;
+      gap: 20px;
       align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .card-panel {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
+      min-width: 0;
     }
 
     .panel-title {
-      font-size: 20px;
+      font-size: clamp(17px, 4.2vw, 20px);
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -164,6 +180,7 @@
 
     .day-cell {
       aspect-ratio: 1;
+      min-height: 40px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #ffffff;
@@ -177,6 +194,7 @@
       justify-content: center;
       position: relative;
       transition: all 0.15s;
+      touch-action: manipulation;
     }
 
     .day-cell:hover {
@@ -193,11 +211,11 @@
 
     .day-cell.hot::after {
       content: "";
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--price-orange);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .day-cell.active.hot::after {
@@ -223,32 +241,34 @@
       border-radius: 50%;
       background: var(--price-orange);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .selected-date-badge {
       background: var(--pill-bg);
       color: var(--pill-text);
-      padding: 5px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    /* Карточки стран как на скриншоте оригинала (без времени перелёта и без цены) */
+    /* Карточки стран */
     .destinations-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .country-card {
       background: #ffffff;
       border: 1.5px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 18px 20px;
+      border-radius: 16px;
+      padding: 16px 18px;
       cursor: pointer;
       transition: all 0.18s ease;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .country-card:hover {
@@ -265,18 +285,20 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .country-title {
-      font-size: 19px;
+      font-size: clamp(16px, 4.3vw, 19px);
       font-weight: 800;
       color: #0f172a;
       line-height: 1.25;
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       gap: 6px;
+      min-width: 0;
     }
 
     .country-code {
@@ -284,6 +306,7 @@
       font-weight: 700;
       color: #334155;
       letter-spacing: 0.03em;
+      flex-shrink: 0;
     }
 
     .flight-pill {
@@ -291,7 +314,7 @@
       color: var(--pill-text);
       font-size: 13px;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       line-height: 1.3;
       white-space: nowrap;
@@ -299,10 +322,10 @@
     }
 
     .country-desc {
-      font-size: 15px;
+      font-size: 14px;
       color: #475569;
       line-height: 1.45;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .country-card-footer {
@@ -312,7 +335,7 @@
     }
 
     .select-hint {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 500;
       color: #334155;
     }
@@ -324,10 +347,10 @@
 
     /* Блок обратной связи — ТОЛЬКО кнопка "Подобрать тур" */
     .cta-section {
-      margin-top: 28px;
+      margin-top: 24px;
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 26px 24px;
+      padding: 22px 20px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       text-align: center;
@@ -338,17 +361,23 @@
       color: #ffffff;
       border: none;
       padding: 16px 40px;
+      min-height: 52px;
       border-radius: 14px;
       font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.42);
       transition: transform 0.15s, opacity 0.2s;
+      touch-action: manipulation;
     }
 
     .btn-tour-large:hover {
       opacity: 0.94;
       transform: translateY(-1px);
+    }
+
+    .btn-tour-large:active {
+      transform: scale(0.98);
     }
 
     /* Модальное окно обратной связи */
@@ -358,10 +387,12 @@
       inset: 0;
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 9999;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
     }
 
     .modal-overlay.open {
@@ -373,32 +404,35 @@
       border-radius: 22px;
       max-width: 480px;
       width: 100%;
-      padding: 28px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 26px 24px;
       position: relative;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
       animation: modalFadeIn 0.2s ease-out;
     }
 
     @keyframes modalFadeIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .modal-close {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 34px;
-      height: 34px;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: #f1f5f9;
       color: #475569;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
     }
 
     .modal-close:hover {
@@ -406,18 +440,20 @@
     }
 
     .modal-window h2 {
-      font-size: 22px;
+      font-size: 21px;
       margin-bottom: 6px;
+      padding-right: 36px;
     }
 
     .modal-subtitle {
       font-size: 14px;
       color: var(--text-muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      line-height: 1.4;
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .form-group label {
@@ -428,15 +464,19 @@
       margin-bottom: 5px;
     }
 
+    /* font-size: 16px предотвращает автозум на iOS Safari при фокусе на инпут */
     .form-group input {
       width: 100%;
+      min-height: 46px;
       padding: 11px 14px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid #cbd5e1;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text-main);
       outline: none;
       transition: border-color 0.2s;
+      background: #ffffff;
+      -webkit-appearance: none;
     }
 
     .form-group input:focus {
@@ -456,14 +496,9 @@
       gap: 12px;
     }
 
-    @media (max-width: 440px) {
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .btn-submit {
       width: 100%;
+      min-height: 50px;
       margin-top: 8px;
       padding: 14px;
       border: none;
@@ -473,6 +508,7 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn-submit:hover {
@@ -489,6 +525,135 @@
       font-size: 20px;
       color: #0f766e;
       margin-bottom: 8px;
+    }
+
+    /* Адаптация под планшеты и телефоны (<= 900px) */
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    /* Адаптация под мобильные экраны (<= 600px) */
+    @media (max-width: 600px) {
+      header {
+        padding: calc(22px + env(safe-area-inset-top)) 14px 38px;
+      }
+
+      .container {
+        padding: 0 12px;
+        margin-top: -20px;
+      }
+
+      .months-bar {
+        padding: 8px;
+        border-radius: 16px;
+        margin-bottom: 14px;
+      }
+
+      .month-btn {
+        padding: 8px 13px;
+        min-height: 38px;
+        font-size: 13px;
+      }
+
+      .card-panel {
+        padding: 16px 14px;
+        border-radius: 16px;
+      }
+
+      .days-grid {
+        gap: 4px;
+      }
+
+      .day-cell {
+        min-height: 38px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      .country-card {
+        padding: 14px 15px;
+        border-radius: 14px;
+      }
+
+      .country-desc {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      /* Фиксированная удобная панель с кнопкой внизу экрана на мобильных */
+      .cta-section {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin-top: 0;
+        border-radius: 18px 18px 0 0;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.1);
+        border: none;
+        border-top: 1px solid var(--border);
+        z-index: 900;
+      }
+
+      .btn-tour-large {
+        width: 100%;
+        padding: 14px 20px;
+        font-size: 16px;
+      }
+
+      /* Модальное окно выезжает как bottom-sheet на телефонах */
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal-window {
+        border-radius: 22px 22px 0 0;
+        max-width: 100%;
+        max-height: 92dvh;
+        padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
+        animation: sheetSlideUp 0.22s ease-out;
+      }
+
+      @keyframes sheetSlideUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    /* Узкие экраны (iPhone SE / 320px - 375px) */
+    @media (max-width: 375px) {
+      .weekdays {
+        font-size: 11px;
+      }
+
+      .days-grid {
+        gap: 3px;
+      }
+
+      .day-cell {
+        min-height: 34px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+
+      .country-card-header {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .flight-pill {
+        font-size: 12px;
+        padding: 3px 9px;
+      }
     }
   </style>
 </head>
@@ -556,13 +721,13 @@
 
           <div class="form-group">
             <label for="fieldDepartureCity">Город вылета *</label>
-            <input type="text" id="fieldDepartureCity" name="departureCity" required placeholder="Укажите город вылета" />
+            <input type="text" id="fieldDepartureCity" name="departureCity" required placeholder="Укажите город вылета" autocomplete="address-level2" />
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label for="fieldNights">Количество ночей *</label>
-              <input type="number" id="fieldNights" name="nights" min="1" max="60" required placeholder="Например: 10" />
+              <input type="number" id="fieldNights" name="nights" inputmode="numeric" min="1" max="60" required placeholder="Например: 10" />
             </div>
 
             <div class="form-group">
@@ -573,7 +738,7 @@
 
           <div class="form-group">
             <label for="fieldContact">Телефон или мессенджер (WhatsApp / Telegram) *</label>
-            <input type="text" id="fieldContact" name="contact" required placeholder="+7 (___) ___-__-__ или @username" />
+            <input type="text" id="fieldContact" name="contact" required placeholder="+7 (___) ___-__-__ или @username" autocomplete="tel" />
           </div>
 
           <button type="submit" class="btn-submit">Подобрать тур</button>
@@ -956,10 +1121,12 @@
       document.getElementById("fieldTourists").value = "";
 
       document.getElementById("tourModal").classList.add("open");
+      document.body.style.overflow = "hidden";
     }
 
     function closeTourModal() {
       document.getElementById("tourModal").classList.remove("open");
+      document.body.style.overflow = "";
     }
 
     function handleBackdropClick(event) {
